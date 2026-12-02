@@ -74,8 +74,9 @@
                 <div class="sidebar-nav navbar-collapse">
                     <ul class="nav" id="side-menu">
                         <li>
-                            <%-- 비로그인 상태로 누르면 LoginInterceptor가 "로그인이 필요합니다."와 함께 로그인 화면으로 보낸다 --%>
-                            <a href="/trips"><i class="fa fa-suitcase fa-fw"></i> 내 여행</a>
+                            <%-- UC-007 1A · SFR-001. 비로그인 상태로 내 여행 · 설정 메뉴를 누르면 "로그인이 필요합니다."만 띄우고 화면을 옮기지 않는다 (결함 #269)
+                                 tt-login-required 클래스가 붙은 링크는 아래 스크립트가 이동을 막는다. 주소를 직접 입력한 경우는 LoginInterceptor가 로그인 화면으로 보낸다 --%>
+                            <a href="/trips"${empty sessionScope.loginUser ? ' class="tt-login-required"' : ''}><i class="fa fa-suitcase fa-fw"></i> 내 여행</a>
                         </li>
                         <li>
                             <a href="/public/trips"><i class="fa fa-globe fa-fw"></i> 공개 여행</a>
@@ -83,12 +84,12 @@
                         <li>
                             <a href="#"><i class="fa fa-cog fa-fw"></i> 설정<span class="fa arrow"></span></a>
                             <ul class="nav nav-second-level">
-                                <li><a href="/settings/mypage">마이페이지</a></li>
-                                <li><a href="/settings/stats">내 여행 통계</a></li>
+                                <li><a href="/settings/mypage"${empty sessionScope.loginUser ? ' class="tt-login-required"' : ''}>마이페이지</a></li>
+                                <li><a href="/settings/stats"${empty sessionScope.loginUser ? ' class="tt-login-required"' : ''}>내 여행 통계</a></li>
                                 <c:if test="${not empty sessionScope.loginUser}">
                                     <li><a href="#" id="tt-logout-link">로그아웃</a></li>
                                 </c:if>
-                                <li><a href="/settings/withdraw">회원 탈퇴</a></li>
+                                <li><a href="/settings/withdraw"${empty sessionScope.loginUser ? ' class="tt-login-required"' : ''}>회원 탈퇴</a></li>
                             </ul>
                         </li>
                         <c:if test="${empty sessionScope.loginUser}">
@@ -108,6 +109,12 @@
                 $('#tt-logout-link').on('click', function (e) {
                     e.preventDefault();
                     $('#tt-logout-form').submit();
+                });
+
+                // UC-007 1A (결함 #269): 비로그인 상태의 내 여행 · 설정 메뉴는 알림만 띄우고 이동하지 않는다
+                $('.tt-login-required').on('click', function (e) {
+                    e.preventDefault();
+                    alert('로그인이 필요합니다.');
                 });
             });
         </script>
