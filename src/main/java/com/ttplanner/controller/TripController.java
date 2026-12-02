@@ -130,7 +130,7 @@ public class TripController {
 
 	/**
 	 * detail.jsp와 조각(_days.jsp, _schedules.jsp, _members.jsp, _map.jsp, _join.jsp, _like.jsp)이 쓰는 값 (구성정의서 8장 나.)
-	 * trip, days, schedules, summary, members, myRole, likeCount, liked, myStatus, shareUrl(멤버만)
+	 * trip, days, schedules, summary, members, myRole, likeCount, liked, myStatus, shareUrl(누구나)
 	 * token: 공유 링크(/s/{token})로 열었을 때만 값이 있다 → [내 여행으로 복사]를 /trips/{id}/copy?token=…으로 보낸다
 	 */
 	private void fillDetail(TripVO trip, String token, HttpServletRequest request, Model model) {
@@ -163,10 +163,9 @@ public class TripController {
 		model.addAttribute("liked", likeService.isLiked(tripId, userId));
 		model.addAttribute("myStatus", memberService.getStatus(tripId, userId)); // 참여 요청 자리 (양지호, UC-026)
 
-		// UC-016 1A. 공유 링크는 멤버에게만 보인다
-		if (trip.isMember()) {
-			model.addAttribute("shareUrl", baseUrl(request) + "/s/" + trip.getShareToken());
-		}
+		// UC-016. 공유 링크는 여행을 열람하는 누구나 보고 복사할 수 있다 (화면설계서 v1.2, 결함 #265)
+		// 이 화면에 들어왔다는 것 자체가 볼 수 있는 사람(전체 공개 · 멤버 · 공유 링크 보유)이라는 뜻이라 따로 검사하지 않는다
+		model.addAttribute("shareUrl", baseUrl(request) + "/s/" + trip.getShareToken());
 
 		// [제목·지역 수정] 창, 기간 변경 칸의 처음 값 (입력 오류로 돌아온 경우에는 flash 값이 이미 들어 있음)
 		model.addAttribute("regionOptions", TripService.REGIONS);
