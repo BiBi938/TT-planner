@@ -17,4 +17,216 @@
 		  and status = 'JOINED'
 	</select>
 
+	<!-- UC-017 초대할 회원 검색 (닉네임 일부로)
+	     - '%' || #{keyword} || '%' : 앞뒤에 무엇이 붙어도 됨 → "친구" 검색 시 "여행친구", "친구1" 모두 찾음
+	       (#{}로 값만 넣고 %는 SQL에서 붙인다. ${}를 쓰면 SQL 인젝션 위험)
+	     - 탈퇴 회원(DEL_YN = 'Y')과 검색하는 나 자신은 뺀다
+	     - 이미 멤버 · 초대 중인 회원은 결과에 남긴다 → 골라서 [초대]하면 7B · 7C 문구로 막는다
+	     - 닉네임 순으로 최대 20명 -->
+	<select id="searchUsers" resultType="com.ttplanner.vo.MemberVO">
+		select user_id, nickname
+		from users
+		where nickname like '%' || #{keyword} || '%'
+		  and del_yn = 'N'
+		  and user_id &lt;&gt; #{excludeUserId}
+		order by nickname
+		fetch first 20 rows only
+	</select>
+
+	<!-- UC-017 이 여행에서 이 회원의 상태 (초대 전 7B · 7C 검사용)
+	     - getRole과 같은 줄을 보지만 status 조건이 없다 → JOINED · INVITED · REQUESTED 모두 알 수 있음
+	     - 줄이 없으면 null (아직 아무 관계 없는 회원 → 초대 가능) -->
+	<select id="getStatus" resultType="string">
+		select status
+		from trip_member
+		where trip_id = #{tripId}
+		  and user_id = #{userId}
+	</select>
+
+	<!-- UC-017 회원 닉네임 (탈퇴하지 않은 회원만)
+	     - 초대할 회원이 진짜 있는지 확인 + 결과 문구 "○○ 님에게 …"에 사용
+	     - 매개변수가 1개라 @Param 없이 #{userId}로 받는다 -->
+	<select id="getNickname" resultType="string">
+		select nickname
+		from users
+		where user_id = #{userId}
+		  and del_yn = 'N'
+	</select>
+
+	<!-- UC-017 초대 보내기
+	     - STATUS는 'INVITED'로 고정 (수락하면 UC-025에서 'JOINED'로 바꾼다)
+	     - 같은 (TRIP_ID, USER_ID)가 이미 있으면 PK 오류 → Service에서 getStatus로 먼저 확인한다
+	     - DB 검사 규칙: INVITED면 ROLE은 EDITOR · VIEWER만 (schema.sql ck_trip_member_role_status) -->
+	<insert id="insertInvite">
+		insert into trip_member (trip_id, user_id, role, status)
+		values (#{tripId}, #{userId}, #{role}, 'INVITED')
+	</insert>
+
+	<!-- UC-017 여행 멤버 목록
+	     - TRIP_MEMBER에는 닉네임이 없으므로 USERS와 JOIN해서 한 번에 가져온다 (m.user_id = u.user_id)
+	     - 상태(STATUS)로 거르지 않는다 → 화면(_members.jsp)이 JOINED는 칸에, INVITED는 "초대 중"에 나눠 표시
+	     - order by의 case: 권한을 숫자로 바꿔 정렬 (OWNER 1 → EDITOR 2 → VIEWER 3 → 참여 요청(null) 4) -->
+	<select id="findByTrip" resultType="com.ttplanner.vo.MemberVO">
+		select m.trip_id, m.user_id, u.nickname, m.role, m.status
+		from trip_member m
+		join users u on m.user_id = u.user_id
+		where m.trip_id = #{tripId}
+		  and u.del_yn = 'N'
+		order by case m.role
+		           when 'OWNER'  then 1
+		           when 'EDITOR' then 2
+		           when 'VIEWER' then 3
+		           else 4
+		         end,
+		         u.nickname
+	</select>
+
+	<!-- UC-018 이 여행의 멤버 한 명
+	     - findByTrip과 같은 JOIN이지만 한 사람(trip_id + user_id = PK)만 → 많아야 1줄
+	     - STATUS로 거르지 않는다 → Service가 status를 보고 "참여 중인 멤버인가"를 판단 -->
+	<select id="getMember" resultType="com.ttplanner.vo.MemberVO">
+		select m.trip_id, m.user_id, u.nickname, m.role, m.status
+		from trip_member m
+		join users u on m.user_id = u.user_id
+		where m.trip_id = #{tripId}
+		  and m.user_id = #{userId}
+		  and u.del_yn = 'N'
+	</select>
+
+	<!-- UC-018 권한 바꾸기
+	     - status = 'JOINED' 조건: 초대 중(INVITED) 줄의 권한은 바꾸지 않는다 (안전장치, 검사는 Service에서 먼저)
+	     - OWNER 넘기기에서는 두 번 부른다: ① 기존 OWNER → 'EDITOR' ② 새 OWNER → 'OWNER'
+	       순서를 바꾸면 OWNER가 잠깐 2명 → uk_trip_member_owner(여행당 OWNER 1명) 때문에 ORA-00001 -->
+	<update id="updateRole">
+		update trip_member
+		set role = #{role}
+		where trip_id = #{tripId}
+		  and user_id = #{userId}
+		  and status = 'JOINED'
+	</update>
+
+	<!-- UC-018 내보내기 · UC-019 나가기 · UC-025 거절: 이 여행에서 이 회원의 줄 하나 지우기
+	     - STATUS 조건 없음 → 거절(INVITED 줄)에도 쓸 수 있게. 누구를 지워도 되는지는 Service가 검사 -->
+	<delete id="deleteMember">
+		delete from trip_member
+		where trip_id = #{tripId}
+		  and user_id = #{userId}
+	</delete>
+
+	<!-- UC-025 내가 받은 초대 목록
+	     한 줄에 필요한 것이 세 곳에 흩어져 있어 표를 4번 이어 붙인다
+	       m  = TRIP_MEMBER의 "내 초대 줄"       → 권한(role), 여행 번호
+	       t  = TRIP                             → 여행 제목, 삭제 표시
+	       om = TRIP_MEMBER의 "그 여행 OWNER 줄" → OWNER의 회원 번호 (같은 표를 다른 별명으로 한 번 더)
+	       o  = USERS                            → OWNER 닉네임
+	     - 삭제된 여행(del_yn = 'Y')의 초대는 보여 주지 않는다
+	     - TRIP_MEMBER에 초대 날짜가 없어 여행 번호 큰 순(최근 만든 여행 먼저) -->
+	<select id="findInvites" resultType="com.ttplanner.vo.InviteVO">
+		select m.trip_id, t.title, o.nickname as owner_nickname, m.role
+		from trip_member m
+		join trip t on t.trip_id = m.trip_id
+		join trip_member om on om.trip_id = m.trip_id and om.role = 'OWNER'
+		join users o on o.user_id = om.user_id
+		where m.user_id = #{userId}
+		  and m.status = 'INVITED'
+		  and t.del_yn = 'N'
+		order by m.trip_id desc
+	</select>
+
+	<!-- UC-025 이 여행에서 내가 받은 초대 한 건 (findInvites와 같은 JOIN + 여행 번호 조건) → 많아야 1줄 -->
+	<select id="getInvite" resultType="com.ttplanner.vo.InviteVO">
+		select m.trip_id, t.title, o.nickname as owner_nickname, m.role
+		from trip_member m
+		join trip t on t.trip_id = m.trip_id
+		join trip_member om on om.trip_id = m.trip_id and om.role = 'OWNER'
+		join users o on o.user_id = om.user_id
+		where m.trip_id = #{tripId}
+		  and m.user_id = #{userId}
+		  and m.status = 'INVITED'
+		  and t.del_yn = 'N'
+	</select>
+
+	<!-- UC-025 초대 수락: INVITED → JOINED (ROLE은 그대로)
+	     - status = 'INVITED' 조건: 이미 수락했거나 참여 요청(REQUESTED) 줄은 바꾸지 않는다
+	     - DB 검사 규칙: JOINED면 ROLE이 있어야 함 → INVITED 줄은 ROLE이 EDITOR · VIEWER라 그대로 통과 -->
+	<update id="acceptInvite">
+		update trip_member
+		set status = 'JOINED'
+		where trip_id = #{tripId}
+		  and user_id = #{userId}
+		  and status = 'INVITED'
+	</update>
+
+	<!-- UC-026 참여 요청을 할 수 있는 여행인가 (멤버가 아닌 사람이 볼 수 있는가)
+	     - del_yn = 'N'          : 삭제된 여행이면 0 (6B "여행을 찾을 수 없습니다.")
+	     - scope = 'PUBLIC'      : 전체 공개 여행 (공개 여행 검색 카드로 연 경우)
+	     - share_token = #{token}: 공유 링크(/s/{token})로 연 경우 → 비공개여도 요청 가능 (레드마인 비고)
+	       token이 null이면 "= null"은 참이 아니므로 전체 공개 여행만 1이 된다
+	     - (A or B)를 괄호로 묶어야 한다: 없으면 and가 먼저 계산돼 "삭제됐지만 토큰이 맞는 여행"도 1이 됨 -->
+	<select id="countRequestable" resultType="int">
+		select count(*)
+		from trip
+		where trip_id = #{tripId}
+		  and del_yn = 'N'
+		  and (scope = 'PUBLIC' or share_token = #{token})
+	</select>
+
+	<!-- UC-026 참여 요청 보내기
+	     - ROLE은 비워 둔다 (NULL): 권한은 OWNER가 수락할 때 정한다 (UC-027)
+	     - DB 검사 규칙 ck_trip_member_role_status: REQUESTED면 ROLE이 NULL이어야 함
+	     - 같은 (TRIP_ID, USER_ID)가 이미 있으면 PK 오류 → Service에서 getStatus로 먼저 확인 -->
+	<insert id="insertRequest">
+		insert into trip_member (trip_id, user_id, role, status)
+		values (#{tripId}, #{userId}, null, 'REQUESTED')
+	</insert>
+
+	<!-- UC-027 내가 OWNER인 여행들에 온 참여 요청 목록
+	       r = TRIP_MEMBER의 "요청 줄"(REQUESTED)       → 어느 여행, 누가 요청했는지
+	       o = TRIP_MEMBER의 "내 OWNER 줄"              → 이 조건으로 "내가 OWNER인 여행"만 남긴다
+	       t = TRIP                                     → 여행 제목, 삭제 여부
+	       u = USERS                                    → 요청한 회원 닉네임, 탈퇴 여부
+	     (UC-025 findInvites와 반대 방향: 그때는 "내 줄 + 그 여행의 OWNER", 이번엔 "내 OWNER 줄 + 그 여행의 요청 줄") -->
+	<select id="findJoinRequests" resultType="com.ttplanner.vo.JoinRequestVO">
+		select r.trip_id, t.title, r.user_id, u.nickname
+		from trip_member r
+		join trip_member o on o.trip_id = r.trip_id and o.user_id = #{ownerUserId} and o.role = 'OWNER'
+		join trip t on t.trip_id = r.trip_id
+		join users u on u.user_id = r.user_id
+		where r.status = 'REQUESTED'
+		  and t.del_yn = 'N'
+		  and u.del_yn = 'N'
+		order by r.trip_id desc, u.nickname
+	</select>
+
+	<!-- UC-027 참여 요청 수락
+	     - ROLE과 STATUS를 한 문장에서 같이 바꾼다: DB 검사 규칙 ck_trip_member_role_status가 "JOINED면 ROLE이 있어야 함"
+	       → STATUS만 먼저 바꾸면 그 순간 ROLE이 NULL이라 규칙 위반. 한 문장이면 바뀐 결과만 검사해서 통과
+	     - status = 'REQUESTED' 조건: 이미 처리된 요청 · 멤버 · 초대 줄은 바꾸지 않는다 (6A) -->
+	<update id="acceptRequest">
+		update trip_member
+		set role = #{role},
+		    status = 'JOINED'
+		where trip_id = #{tripId}
+		  and user_id = #{userId}
+		  and status = 'REQUESTED'
+	</update>
+
+	<!-- UC-027 삭제되지 않은 여행인가 (6B) -->
+	<select id="countActiveTrip" resultType="int">
+		select count(*)
+		from trip
+		where trip_id = #{tripId}
+		  and del_yn = 'N'
+	</select>
+
+	<!-- 회원 탈퇴(UC-024) 연결: 이 회원의 OWNER가 아닌 줄을 모두 지운다
+	     - OWNER 줄은 남긴다 (그 여행은 탈퇴 ①단계 TripService.deleteByOwner가 이미 삭제 표시)
+	     - (role is null or ...)가 꼭 필요하다: 참여 요청(REQUESTED) 줄은 ROLE이 NULL인데,
+	       NULL &lt;&gt; 'OWNER'는 참도 거짓도 아닌 "모름"이라 where에서 빠져 버린다 -->
+	<delete id="deleteByUser">
+		delete from trip_member
+		where user_id = #{userId}
+		  and (role is null or role &lt;&gt; 'OWNER')
+	</delete>
+
 </mapper>

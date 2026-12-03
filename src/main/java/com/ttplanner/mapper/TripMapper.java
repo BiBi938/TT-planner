@@ -21,8 +21,7 @@ public interface TripMapper {
 
 	List<String> getRegions(Long tripId);
 
-	// 참여(JOINED) 중인 멤버의 권한. 멤버가 아니면 null
-	String getRole(@Param("tripId") Long tripId, @Param("userId") Long userId);
+	// 권한(OWNER · EDITOR · VIEWER)은 MemberService.getRole(양지호)을 쓴다
 
 	// ---------- 여행 생성 ----------
 	// TRIP_ID는 seq_trip으로 채워 trip.tripId에 넣는다. SCOPE는 항상 'PRIVATE'
@@ -58,9 +57,5 @@ public interface TripMapper {
 
 	int countSchedulesAfter(@Param("tripId") Long tripId, @Param("dayNo") int dayNo);
 
-	// ---------- DAY (임시) ----------
-	// TODO(양지호): DayService.syncDays(tripId, start, end)가 생기면 여행 생성 · 기간 변경에서 그것을 쓰고 아래 SQL은 지운다.
-	int insertDay(@Param("tripId") Long tripId, @Param("dayNo") int dayNo);
-
-	int deleteDaysAfter(@Param("tripId") Long tripId, @Param("dayNo") int dayNo);
+	// DAY 추가 · 삭제는 DayService.syncDays(양지호)가 한다 (임시 SQL insertDay · deleteDaysAfter는 지움)
 }
