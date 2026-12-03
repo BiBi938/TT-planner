@@ -34,6 +34,11 @@
      position = "이 DAY 뒤" (0 = 맨 앞) → POST /trips/{tripId}/copy/insert → CopyController.insert() --%>
 <c:set var="canInsertDays" value="${not empty sessionScope.copyDays and canEditDays}" />
 
+<%-- UC-020 7B. 여행 복사 중인데 내가 OWNER · EDITOR가 아닌 여행이면 넣을 수 없다고 안내한다 (결함 #272, 송유림) --%>
+<c:if test="${not empty sessionScope.copyDays and not canEditDays}">
+	<div class="alert alert-warning">이 여행은 OWNER·EDITOR가 아니라 넣을 수 없습니다.</div>
+</c:if>
+
 <%-- 처리 결과 문구 (DAY 추가·삭제 후 한 번만 보임) --%>
 <c:if test="${not empty msg}">
 	<div class="alert alert-info">
