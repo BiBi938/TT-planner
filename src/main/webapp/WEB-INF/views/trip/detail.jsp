@@ -7,7 +7,7 @@
   함께 처리: UC-009 여행 정보 수정, UC-010 여행 삭제, UC-015 공개 범위 설정, UC-016 공유 링크 복사
 
   model: trip(TripVO), myRole, days(List<DayVO>), schedules, summary, members, likeCount, liked, myStatus(참여 요청 자리),
-         token(공유 링크로 열었을 때), shareUrl(멤버만), regionOptions, infoForm, periodForm,
+         token(공유 링크로 열었을 때), shareUrl(누구나), regionOptions, infoForm, periodForm,
          tripMsg(처리 결과), tripErrors(입력 오류), openDialog, periodConfirm
   다른 팀원 조각 (c:catch로 감싼 조각은 오류가 나도 그 자리만 비워 두고 화면은 그대로 뜬다)
     _days.jsp    DAY 카드 (양지호) — 카드 안 일정 목록은 _schedules.jsp (송유림)
@@ -95,8 +95,7 @@
 		</c:choose>
 	</dd>
 
-	<%-- 공유 링크 (UC-016: 멤버에게만 보인다, 여행을 만들 때 자동 생성 · 재발급 없음) --%>
-	<c:if test="${trip.member}">
+	<%-- 공유 링크 (UC-016: 여행을 열람하는 누구나 보인다, 여행을 만들 때 자동 생성 · 재발급 없음, 결함 #265) --%>
 		<dt>공유 링크</dt>
 		<dd>
 			<input type="text" id="shareUrl" class="form-control input-sm tt-share-url" readonly
@@ -105,7 +104,6 @@
 			<span id="copyResult" class="small" role="status"></span>
 			<div class="help-block small">링크를 받은 사람은 공개 범위와 관계없이 로그인 없이 볼 수 있습니다.</div>
 		</dd>
-	</c:if>
 
 	<%-- 멤버 요약 "OWNER 닉네임 외 N명" (4A. 멤버가 누르면 멤버 목록 _members.jsp, 4B. 멤버가 아니면 열리지 않음) --%>
 	<dt>멤버</dt>
