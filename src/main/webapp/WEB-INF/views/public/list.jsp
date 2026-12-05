@@ -26,13 +26,14 @@
 </div>
 
 <%-- 검색어 · 필터 (S-07 1~2번). page는 보내지 않으므로 검색하면 1페이지부터 --%>
-<form id="searchForm" class="form-inline" method="get" action="/public/trips" style="margin-bottom: 20px">
-	<div class="form-group">
+<%-- 검색 줄 (원톤 블루 테마 · 목업 D): 제목 | 지역 | 일수 | [검색] 을 한 줄 칸으로 나눈다. 좁은 화면에서는 줄이 바뀐다 --%>
+<form id="searchForm" class="row" method="get" action="/public/trips" style="margin-bottom: 16px">
+	<div class="col-sm-5" style="margin-bottom: 8px">
 		<label class="sr-only" for="keyword">여행 제목</label>
 		<input type="text" class="form-control" id="keyword" name="keyword" maxlength="50"
 			placeholder="여행 제목 검색" value="<c:out value='${cri.keyword}'/>">
 	</div>
-	<div class="form-group">
+	<div class="col-sm-2 col-xs-6" style="margin-bottom: 8px">
 		<label class="sr-only" for="region">지역</label>
 		<select class="form-control tt-filter" id="region" name="region">
 			<option value="">지역 전체</option>
@@ -41,7 +42,7 @@
 			</c:forEach>
 		</select>
 	</div>
-	<div class="form-group">
+	<div class="col-sm-3 col-xs-6" style="margin-bottom: 8px">
 		<label class="sr-only" for="days">여행 일수</label>
 		<select class="form-control tt-filter" id="days" name="days">
 			<option value="0" ${cri.days == 0 ? 'selected' : ''}>일수 전체</option>
@@ -51,24 +52,39 @@
 			<option value="4" ${cri.days == 4 ? 'selected' : ''}>3박 4일 이상</option>
 		</select>
 	</div>
-	<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> 검색</button>
+	<div class="col-sm-2" style="margin-bottom: 8px">
+		<button type="submit" class="btn btn-primary btn-block"><i class="fa fa-search"></i> 검색</button>
+	</div>
 </form>
 
 <c:choose>
 	<c:when test="${total == 0}">
 		<%-- 확장 5A --%>
-		<div class="alert alert-info">조건에 맞는 공개 여행이 없습니다.</div>
+		<%-- 검색 결과 없음: 그림 + 안내 + [조건 지우기] (원톤 블루 테마) --%>
+		<div class="tt-empty-art">
+			<svg viewBox="0 0 150 110" aria-hidden="true"><ellipse cx="75" cy="100" rx="50" ry="6" fill="#E8F0FE"/><path d="M30 40l28-10 34 10 28-10v56l-28 10-34-10-28 10z" fill="#fff" stroke="#2A66DD" stroke-width="5" stroke-linejoin="round"/><path d="M58 30v56M92 40v56" stroke="#45CBF6" stroke-width="4"/><circle cx="104" cy="58" r="16" fill="#fff" stroke="#0B2F7A" stroke-width="5"/><path d="M116 70l12 12" stroke="#0B2F7A" stroke-width="6" stroke-linecap="round"/></svg>
+			<h3>조건에 맞는 공개 여행이 없습니다</h3>
+			<p>검색어를 줄이거나 지역 · 일수를 '전체'로 바꿔 보세요.</p>
+			<a href="/public/trips" class="btn btn-default">조건 지우기</a>
+		</div>
 	</c:when>
 	<c:otherwise>
 		<p class="text-muted">공개 여행 ${total}건</p>
 
 		<%-- 검색 결과 카드 (S-07 3번). 누르면 여행 상세 GET /trips/{번호} (박준성, UC-005, 구성정의서 v1.4 8장 나.)
 		     검색 조건이 주소에 남아 있어서 상세에서 [뒤로]를 누르면 같은 조건 · 페이지로 돌아온다 --%>
-		<div class="row">
+		<%-- tt-public-list: 원톤 테마(tt-theme.css)가 이 줄의 카드만 공개 여행 카드 모양으로 꾸민다 --%>
+		<div class="row tt-public-list">
 			<c:forEach items="${trips}" var="trip">
 				<div class="col-sm-6 col-md-4">
 					<a class="tt-trip-card" href="/trips/${trip.tripId}">
 						<div class="panel panel-default">
+							<%-- 카드 커버: 색 띠 + 지역 이름 + 좋아요 수. 색(파랑 계열 5가지)은 첫 지역으로 정한다 (PublicTripVO.getCoverNo) --%>
+							<span class="tt-cover tt-cover-${trip.coverNo}">
+								<span class="tt-cover-region"><c:out value="${trip.regionLabel}"/></span>
+								<span class="tt-cover-like"><i class="fa fa-heart"></i> ${trip.likeCount}</span>
+								<svg viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C 60 4, 120 34, 180 18 S 270 6, 300 16 V34 H0Z" fill="#fff"/></svg>
+							</span>
 							<div class="panel-body">
 								<div class="tt-trip-title"><c:out value="${trip.title}"/></div>
 								<div>
@@ -77,7 +93,6 @@
 									~ <fmt:formatDate value="${trip.endDate}" pattern="yyyy.MM.dd"/>
 									<span class="label label-default">${trip.periodLabel}</span>
 								</div>
-								<div class="tt-like"><i class="fa fa-heart"></i> ${trip.likeCount}</div>
 							</div>
 						</div>
 					</a>

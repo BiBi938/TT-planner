@@ -33,7 +33,14 @@
 		       m.role as my_role,
 		       (select listagg(r.region, ', ') within group (order by <include refid="regionOrder"/>)
 		          from trip_region r
-		         where r.trip_id = t.trip_id) as region_names
+		         where r.trip_id = t.trip_id) as region_names,
+		       <!-- 원톤 테마 카드: 참여 멤버 수 · 닉네임 "아연, 지호" (OWNER → EDITOR → VIEWER 순) -->
+		       (select count(*) from trip_member mm
+		         where mm.trip_id = t.trip_id and mm.status = 'JOINED') as member_count,
+		       (select listagg(u.nickname, ', ') within group (order by decode(mm.role, 'OWNER', 0, 'EDITOR', 1, 2), u.nickname)
+		          from trip_member mm
+		          join users u on u.user_id = mm.user_id
+		         where mm.trip_id = t.trip_id and mm.status = 'JOINED') as member_names
 		  from trip t
 		  join trip_member m on m.trip_id = t.trip_id
 		  join v_trip_period p on p.trip_id = t.trip_id
