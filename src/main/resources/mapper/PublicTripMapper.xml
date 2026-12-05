@@ -37,7 +37,12 @@
 		       p.end_date,
 		       p.day_count,
 		       <!-- 좋아요 수: 공개 여행 목록은 SQL로 직접 센다 (구성정의서 v1.4 8장 나.) -->
-		       (select count(*) from trip_like l where l.trip_id = t.trip_id) as like_count
+		       (select count(*) from trip_like l where l.trip_id = t.trip_id) as like_count,
+		       <!-- 카드 커버에 쓰는 지역 이름 "서울, 부산" (TripMapper의 내 여행 카드와 같은 순서: 17개 시 · 도 순) -->
+		       (select listagg(r.region, ', ') within group (order by
+		               instr('서울,부산,대구,인천,광주,대전,울산,세종,경기,강원,충북,충남,전북,전남,경북,경남,제주', r.region))
+		          from trip_region r
+		         where r.trip_id = t.trip_id) as region_names
 		  from trip t
 		  join v_trip_period p on p.trip_id = t.trip_id
 		<include refid="criteria" />

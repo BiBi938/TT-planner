@@ -58,13 +58,13 @@
 	.tt-map-tabs .btn { margin: 0 2px 4px 0; }
 	.tt-map-canvas { width: 100%; height: 360px; }
 	.tt-map-msg { padding: 40px 10px; text-align: center; background: #f5f5f5; display: none; }
-	/* 핀: 동그라미 안에 번호 (색은 tt-map.js가 DAY 색으로 칠함) */
+	/* 핀: 동그라미 안에 번호 (색은 tt-map.js가 DAY 색으로 칠함). 물방울 모양은 tt-theme.css */
 	.tt-map-pin { min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; border: 2px solid #fff;
 		color: #fff; font-size: 12px; font-weight: bold; line-height: 22px; text-align: center;
 		box-shadow: 0 1px 4px rgba(0, 0, 0, .4); cursor: pointer; white-space: nowrap; }
 	/* 핀을 누르면 뜨는 작은 설명 */
 	.tt-map-info { background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 6px 10px;
-		font-size: 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); white-space: nowrap; margin-bottom: 34px; }
+		font-size: 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); white-space: nowrap; margin-bottom: 42px; }
 	.tt-map-info strong { display: block; font-size: 13px; }
 </style>
 <script src="/resources/js/tt-kakao.js"></script>
