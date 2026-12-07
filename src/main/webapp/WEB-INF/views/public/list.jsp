@@ -79,14 +79,17 @@
 				<div class="col-sm-6 col-md-4">
 					<a class="tt-trip-card" href="/trips/${trip.tripId}">
 						<div class="panel panel-default">
-							<%-- 카드 커버: 색 띠 + 지역 이름 + 좋아요 수. 색(파랑 계열 5가지)은 첫 지역으로 정한다 (PublicTripVO.getCoverNo) --%>
+							<%-- 카드 커버: 색 띠 + 지역 이름 (+ 오른쪽 위 지역 지도는 tt-region-map.js가 그림). 색(파랑 계열 5가지)은 첫 지역으로 정한다 (PublicTripVO.getCoverNo) --%>
 							<span class="tt-cover tt-cover-${trip.coverNo}">
 								<span class="tt-cover-region"><c:out value="${trip.regionLabel}"/></span>
-								<span class="tt-cover-like"><i class="fa fa-heart"></i> ${trip.likeCount}</span>
 								<svg viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C 60 4, 120 34, 180 18 S 270 6, 300 16 V34 H0Z" fill="#fff"/></svg>
 							</span>
 							<div class="panel-body">
-								<div class="tt-trip-title"><c:out value="${trip.title}"/></div>
+								<%-- 제목(두 줄까지, 넘치면 …) + 오른쪽 좋아요 수 --%>
+								<div class="tt-trip-title tt-title-row">
+									<span class="tt-title-text" title="<c:out value='${trip.title}'/>"><c:out value="${trip.title}"/></span>
+									<span class="tt-like-c" aria-label="좋아요 ${trip.likeCount}개"><i class="fa fa-heart-o"></i> ${trip.likeCount}</span>
+								</div>
 								<div>
 									<i class="fa fa-calendar fa-fw"></i>
 									<fmt:formatDate value="${trip.startDate}" pattern="yyyy.MM.dd"/>

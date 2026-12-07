@@ -25,7 +25,8 @@
 		'fa-map-marker': 'MapPin',     // 장소 · DAY [지도] 버튼
 		'fa-map-o': 'Map',             // 지도 칸 제목
 		'fa-calendar': 'Calendar',     // 공개 여행 카드 기간
-		'fa-search': 'Search'          // 검색 버튼
+		'fa-search': 'Search',         // 검색 버튼
+		'fa-heart-o': 'Heart'          // 공개 여행 카드 제목 옆 좋아요 수
 	};
 	var ARROW = 'ChevronDown';         // 사이드바 [설정] 오른쪽 화살표 (<span class="fa arrow">)
 	var SVG_NS = 'http://www.w3.org/2000/svg';

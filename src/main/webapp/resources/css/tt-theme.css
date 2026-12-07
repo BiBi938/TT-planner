@@ -439,10 +439,10 @@ input[type="checkbox"] { accent-color: var(--tt-primary); }
 	mask: radial-gradient(circle, transparent 57%, #000 58%);
 }
 
-/* 공개 여행 카드 커버: 색 띠 + 지역 이름 + 좋아요 수 (public/list.jsp)
+/* 공개 여행 카드 커버: 색 띠 + 지역 이름 + 오른쪽 위 지역 지도 (public/list.jsp)
    색은 같은 파랑 계열 안에서 밝기만 다른 5가지. 첫 지역으로 정한다 (PublicTripVO.getCoverNo → tt-cover-0~4) */
 #page-wrapper .tt-public-list .tt-trip-card .panel { overflow: hidden; }
-.tt-cover { position: relative; display: block; height: 84px; padding: 16px 18px; color: #fff; overflow: hidden;
+.tt-cover { position: relative; display: block; height: 116px; padding: 16px 18px; color: #fff; overflow: hidden;
 	background: linear-gradient(135deg, var(--tt-day-0), var(--tt-sky)); }
 .tt-cover-1 { background: linear-gradient(135deg, #1D4FBF, #2F72EE); }
 .tt-cover-2 { background: linear-gradient(135deg, #2F72EE, #7DB4FF); }
@@ -450,8 +450,27 @@ input[type="checkbox"] { accent-color: var(--tt-primary); }
 .tt-cover-4 { background: linear-gradient(135deg, #3C8DF0, #8FD8FA); }
 .tt-cover svg { position: absolute; left: -1px; bottom: -1px; width: calc(100% + 2px); height: 34px; }
 .tt-cover .tt-cover-region { position: relative; font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
-.tt-cover .tt-cover-like { position: absolute; right: 14px; top: 14px; padding: 3px 10px; border-radius: 999px;
-	background: rgba(255, 255, 255, .92); color: var(--tt-primary-dark); font-size: 12px; font-weight: 800; }
+
+/* 카드 커버 지역 지도 (tt-region-map.js가 넣음): 오른쪽 위에 전국 지도를 옅게, 여행의 첫 지역만 하얗게 칠한다
+   내 여행 카드 · 공개 여행 카드 공통. 아래 흰 물결에 제주가 가리지 않게 높이를 커버보다 38px 작게 */
+.tt-cover svg.tt-cover-map { left: auto; right: 14px; top: 6px; bottom: auto; width: 70px; height: calc(100% - 38px);
+	filter: drop-shadow(0 3px 6px rgba(11, 47, 122, .25)); transition: transform .25s ease; }
+.tt-cover .tt-cover-map-land { fill: rgba(255, 255, 255, .18); stroke: rgba(255, 255, 255, .45); stroke-width: .6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tt-cover .tt-cover-map-here { fill: #fff; stroke: #fff; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tt-trip-card:hover .tt-cover svg.tt-cover-map { transform: translateY(-3px); }
+/* 지역 이름은 지도와 겹치지 않게 한 줄로 (길면 …) */
+.tt-cover .tt-cover-region { display: block; margin-right: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 공개 여행 카드 제목 줄: 제목(두 줄까지) + 오른쪽 좋아요 수 칩 */
+#page-wrapper .tt-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+#page-wrapper .tt-title-row .tt-title-text { min-width: 0; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere;
+	display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#page-wrapper .tt-like-c { flex: none; display: inline-flex; align-items: center; gap: 4px; margin-top: 1px; padding: 3px 10px 3px 8px;
+	border: 1px solid var(--tt-line); border-radius: 999px; background: #fff; color: var(--tt-muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+#page-wrapper .tt-like-c .fa, #page-wrapper .tt-like-c .tt-ic { color: var(--tt-primary); }
+#page-wrapper .tt-like-c .tt-ic { width: 14px; height: 14px; }
+/* 카드 키 맞추기: 제목이 한 줄이든 두 줄이든 아래 칸 높이를 제목 두 줄 기준으로 똑같이 (남는 칸은 카드 아래쪽) */
+#page-wrapper .tt-public-list .panel-body { min-height: 112px; }
 
 /* 빈 화면 그림 (public/list.jsp 검색 결과 없음) */
 #page-wrapper .tt-empty-art { padding: 40px 20px; text-align: center; border: 2px dashed var(--tt-tint-2); border-radius: 20px; background: #FAFCFF; }
@@ -499,8 +518,8 @@ input[type="checkbox"] { accent-color: var(--tt-primary); }
 
 /* S-03 내 여행 카드 커버 (trip/list.jsp): 위 색 띠 + 지역 + D-day, 아래 권한 · 멤버 동그라미 */
 #page-wrapper .tt-trip-card.tt-card2 { padding: 0; gap: 0; overflow: hidden; }
-#page-wrapper .tt-card2 .tt-cover { height: 92px; }
-#page-wrapper .tt-cover .tt-dday { position: absolute; right: 14px; top: 14px; }
+#page-wrapper .tt-card2 .tt-cover { height: 124px; }
+#page-wrapper .tt-cover .tt-dday { position: relative; margin-top: 8px; }   /* 오른쪽 위는 지역 지도 자리라 D-day는 지역 이름 아래 */
 #page-wrapper .tt-card-body { display: flex; flex-direction: column; flex: 1 1 auto; gap: 4px; padding: 14px 20px 18px; }
 #page-wrapper .tt-card2 .tt-card-title { margin-bottom: 2px; }
 #page-wrapper .tt-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; }
