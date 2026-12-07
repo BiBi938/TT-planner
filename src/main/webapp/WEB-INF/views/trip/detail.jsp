@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%--
   S-05 여행 정보 (UC-005 여행 열람) · 담당: 박준성 — 이 파일은 박준성만 수정한다.
   GET /trips/{번호}   → TripController.detail()
@@ -32,111 +33,119 @@
 	<div class="alert alert-success" style="margin-top: 20px;"><c:out value="${tripMsg}"/></div>
 </c:if>
 
-<%-- 3. 작성일은 맨 위에 표시 --%>
-<div class="tt-created">작성일 : <c:out value="${trip.createdDateText}"/></div>
-<h1 style="margin-top: 6px;"><c:out value="${trip.title}"/></h1>
+<%-- ===== 원톤 테마: 여행 머리 카드 =====
+     위: 작성일 · D-day · 제목 · 기간/지역 칩 | 멤버 동그라미 · 좋아요
+     아래: 공개 범위 · 공유 링크 · 관리 버튼 (기능 · 문구 · id는 그대로, 놓는 자리만 바뀜) --%>
+<section class="tt-hero">
+	<div class="tt-hero-band"></div>
+	<div class="tt-hero-top">
+		<div>
+			<%-- 3. 작성일은 맨 위에 표시 --%>
+			<div class="tt-hero-meta">
+				<span>작성일 : <c:out value="${trip.createdDateText}"/></span>
+				<span class="tt-dday ${trip.ddayClass}"><c:out value="${trip.ddayText}"/></span>
+			</div>
+			<h1><c:out value="${trip.title}"/></h1>
 
-<dl class="dl-horizontal tt-trip-info">
-
-	<%-- 여행 기간 (UC-009 1A: OWNER는 눌러서 그 자리에서 기간을 바꾼다) --%>
-	<dt>여행 기간</dt>
-	<dd>
-		<div id="periodView" <c:if test="${openDialog == 'period'}">style="display: none;"</c:if>>
-			<c:out value="${trip.periodText}"/>
-			<span class="text-muted">(<c:out value="${trip.durationText}"/>)</span>
+			<%-- 여행 기간 · 지역 (UC-009 1A: OWNER는 눌러서 그 자리에서 기간을 바꾼다) --%>
+			<div id="periodView" class="tt-chips" <c:if test="${openDialog == 'period'}">style="display: none;"</c:if>>
+				<span class="tt-chip"><i class="fa fa-calendar"></i> <c:out value="${trip.periodText}"/></span>
+				<span class="tt-chip"><c:out value="${trip.durationText}"/></span>
+				<c:forEach items="${trip.regions}" var="region">
+					<span class="tt-chip"><i class="fa fa-map-marker"></i> <c:out value="${region}"/></span>
+				</c:forEach>
+				<c:if test="${trip.owner}">
+					<button type="button" class="btn btn-link btn-xs js-period-edit">기간 변경</button>
+				</c:if>
+			</div>
 			<c:if test="${trip.owner}">
-				<button type="button" class="btn btn-link btn-xs js-period-edit">기간 변경</button>
+				<form id="periodEdit" class="form-inline" method="post" action="/trips/<c:out value='${trip.tripId}'/>/period"
+					<c:if test="${openDialog != 'period'}">style="display: none;"</c:if>>
+					<input type="date" class="form-control input-sm js-start-date" name="startDate" aria-label="시작일"
+						value="<c:out value='${periodForm.startDate}'/>">
+					~
+					<input type="date" class="form-control input-sm js-end-date" name="endDate" aria-label="종료일"
+						value="<c:out value='${periodForm.endDate}'/>">
+					<button type="submit" class="btn btn-primary btn-sm">저장</button>
+					<button type="button" class="btn btn-default btn-sm js-period-cancel">취소</button>
+					<c:if test="${not empty tripErrors.period}">
+						<div class="tt-field-error"><c:out value="${tripErrors.period}"/></div>
+					</c:if>
+				</form>
 			</c:if>
 		</div>
-		<c:if test="${trip.owner}">
-			<form id="periodEdit" class="form-inline" method="post" action="/trips/<c:out value='${trip.tripId}'/>/period"
-				<c:if test="${openDialog != 'period'}">style="display: none;"</c:if>>
-				<input type="date" class="form-control input-sm js-start-date" name="startDate" aria-label="시작일"
-					value="<c:out value='${periodForm.startDate}'/>">
-				~
-				<input type="date" class="form-control input-sm js-end-date" name="endDate" aria-label="종료일"
-					value="<c:out value='${periodForm.endDate}'/>">
-				<button type="submit" class="btn btn-primary btn-sm">저장</button>
-				<button type="button" class="btn btn-default btn-sm js-period-cancel">취소</button>
-				<c:if test="${not empty tripErrors.period}">
-					<div class="tt-field-error"><c:out value="${tripErrors.period}"/></div>
-				</c:if>
-			</form>
-		</c:if>
-	</dd>
 
-	<dt>여행 지역</dt>
-	<dd>
-		<c:forEach items="${trip.regions}" var="region" varStatus="s"><c:out value="${region}"/><c:if test="${not s.last}">, </c:if></c:forEach>
-	</dd>
+		<div class="tt-hero-side">
+			<%-- 멤버 요약 (4A. 멤버가 누르면 멤버 목록 _members.jsp, 4B. 멤버가 아니면 열리지 않음)
+			     동그라미: 참여(JOINED) 멤버 닉네임 첫 글자, OWNER 먼저 4명까지 --%>
+			<c:set var="avatarHtml"><span class="tt-avatars"><c:set var="avCount" value="0"/><c:forEach var="role" items="OWNER,EDITOR,VIEWER"><c:forEach var="m" items="${members}"><c:if test="${m.status == 'JOINED' and m.role == role}"><c:set var="avCount" value="${avCount + 1}"/><c:if test="${avCount <= 4}"><span class="tt-av"><c:out value="${fn:substring(m.nickname, 0, 1)}"/></span></c:if></c:if></c:forEach></c:forEach><c:if test="${avCount > 4}"><span class="tt-av tt-av-more">+<c:out value="${avCount - 4}"/></span></c:if></span></c:set>
+			<c:choose>
+				<c:when test="${trip.member}">
+					<button type="button" id="memberSummaryBtn" class="tt-member-summary tt-member-btn">
+						${avatarHtml} <c:out value="${trip.memberSummary}"/> &#9662;
+					</button>
+				</c:when>
+				<c:otherwise><span class="tt-member-btn">${avatarHtml} <c:out value="${trip.memberSummary}"/></span></c:otherwise>
+			</c:choose>
+			<c:catch var="likeError"><jsp:include page="_like.jsp"/></c:catch>
+		</div>
+	</div>
 
-	<%-- 공개 범위 (UC-015: OWNER만 바꾼다. 지금 값이 아닌 쪽을 누르면 바뀐다) --%>
-	<dt>공개 범위</dt>
-	<dd>
-		<c:choose>
-			<c:when test="${trip.owner}">
-				<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/scope" class="btn-group btn-group-sm" role="group" aria-label="공개 범위">
-					<button type="submit" name="scope" value="PRIVATE"
-						class="btn ${trip.publicScope ? 'btn-default' : 'btn-primary active'}"
-						<c:if test="${not trip.publicScope}">disabled</c:if>>비공개</button>
-					<button type="submit" name="scope" value="PUBLIC"
-						class="btn ${trip.publicScope ? 'btn-primary active' : 'btn-default'}"
-						<c:if test="${trip.publicScope}">disabled</c:if>>전체 공개</button>
-				</form>
-				<c:if test="${not empty tripErrors.scope}">
-					<div class="tt-field-error"><c:out value="${tripErrors.scope}"/></div>
-				</c:if>
-				<div class="help-block small">전체 공개는 일정이 1개 이상 있고 모든 일정에 시간과 장소가 있어야 합니다.
-					비공개로 바꿔도 공유 링크를 가진 사람은 계속 볼 수 있습니다.</div>
-			</c:when>
-			<c:otherwise>
-				<c:out value="${trip.scopeLabel}"/>
-			</c:otherwise>
-		</c:choose>
-	</dd>
+	<div class="tt-hero-bottom">
+		<%-- 공개 범위 (UC-015: OWNER만 바꾼다. 지금 값이 아닌 쪽을 누르면 바뀐다) --%>
+		<div class="tt-field">
+			<label>공개 범위</label>
+			<c:choose>
+				<c:when test="${trip.owner}">
+					<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/scope" class="btn-group btn-group-sm" role="group" aria-label="공개 범위">
+						<button type="submit" name="scope" value="PRIVATE"
+							class="btn ${trip.publicScope ? 'btn-default' : 'btn-primary active'}"
+							<c:if test="${not trip.publicScope}">disabled</c:if>>비공개</button>
+						<button type="submit" name="scope" value="PUBLIC"
+							class="btn ${trip.publicScope ? 'btn-primary active' : 'btn-default'}"
+							<c:if test="${trip.publicScope}">disabled</c:if>>전체 공개</button>
+					</form>
+					<c:if test="${not empty tripErrors.scope}">
+						<div class="tt-field-error"><c:out value="${tripErrors.scope}"/></div>
+					</c:if>
+					<div class="help-block small">전체 공개는 일정이 1개 이상 있고 모든 일정에 시간과 장소가 있어야 합니다.
+						비공개로 바꿔도 공유 링크를 가진 사람은 계속 볼 수 있습니다.</div>
+				</c:when>
+				<c:otherwise>
+					<span><c:out value="${trip.scopeLabel}"/></span>
+				</c:otherwise>
+			</c:choose>
+		</div>
 
-	<%-- 공유 링크 (UC-016: 여행을 열람하는 누구나 보인다, 여행을 만들 때 자동 생성 · 재발급 없음, 결함 #265) --%>
-		<dt>공유 링크</dt>
-		<dd>
-			<input type="text" id="shareUrl" class="form-control input-sm tt-share-url" readonly
-				value="<c:out value='${shareUrl}'/>" aria-label="공유 링크 주소">
-			<button type="button" class="btn btn-default btn-sm js-copy-link">링크 복사</button>
+		<%-- 공유 링크 (UC-016: 여행을 열람하는 누구나 보인다, 여행을 만들 때 자동 생성 · 재발급 없음, 결함 #265) --%>
+		<div class="tt-field tt-share">
+			<label for="shareUrl">공유 링크</label>
+			<div class="input-group input-group-sm">
+				<input type="text" id="shareUrl" class="form-control" readonly
+					value="<c:out value='${shareUrl}'/>" aria-label="공유 링크 주소">
+				<span class="input-group-btn"><button type="button" class="btn btn-default js-copy-link">링크 복사</button></span>
+			</div>
 			<span id="copyResult" class="small" role="status"></span>
 			<div class="help-block small">링크를 받은 사람은 공개 범위와 관계없이 로그인 없이 볼 수 있습니다.</div>
-		</dd>
+		</div>
 
-	<%-- 멤버 요약 "OWNER 닉네임 외 N명" (4A. 멤버가 누르면 멤버 목록 _members.jsp, 4B. 멤버가 아니면 열리지 않음) --%>
-	<dt>멤버</dt>
-	<dd>
-		<c:choose>
-			<c:when test="${trip.member}">
-				<button type="button" id="memberSummaryBtn" class="tt-member-summary">
-					<c:out value="${trip.memberSummary}"/> &#9662;
-				</button>
-			</c:when>
-			<c:otherwise><c:out value="${trip.memberSummary}"/></c:otherwise>
-		</c:choose>
-	</dd>
-</dl>
-
-<%-- 7. 권한에 맞는 버튼만 표시 --%>
-<div class="tt-manage">
-	<c:if test="${trip.owner}">
-		<button type="button" class="btn btn-default" data-toggle="modal" data-target="#infoModal">제목·지역 수정</button>
-		<button type="button" class="btn btn-danger" data-toggle="modal" data-target="#deleteModal">여행 삭제</button>
-	</c:if>
-	<%-- 7B. 멤버가 아니거나 로그인하지 않아도 [내 여행으로 복사]와 좋아요는 보인다
-	     공유 링크(/s/{token})로 열었으면 ?token=…을 붙인다 → 복사 쪽(송유림)이 비공개 여행도 허용 --%>
-	<c:url var="copyUrl" value="/trips/${trip.tripId}/copy">
-		<c:if test="${not empty token}"><c:param name="token" value="${token}"/></c:if>
-	</c:url>
-	<a class="btn btn-default" href="<c:out value='${copyUrl}'/>">내 여행으로 복사</a>
-	<%-- UC-026 참여 요청 버튼 · "참여 요청 중" · 초대 안내 (양지호). 멤버에게는 아무것도 그리지 않는다 --%>
-	<c:catch var="joinError"><jsp:include page="_join.jsp"/></c:catch>
-	<c:catch var="likeError"><jsp:include page="_like.jsp"/></c:catch>
-</div>
-
-<hr>
+		<%-- 7. 권한에 맞는 버튼만 표시 --%>
+		<div class="tt-hero-actions">
+			<c:if test="${trip.owner}">
+				<button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#infoModal">제목·지역 수정</button>
+				<button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#deleteModal">여행 삭제</button>
+			</c:if>
+			<%-- 7B. 멤버가 아니거나 로그인하지 않아도 [내 여행으로 복사]와 좋아요는 보인다
+			     공유 링크(/s/{token})로 열었으면 ?token=…을 붙인다 → 복사 쪽(송유림)이 비공개 여행도 허용 --%>
+			<c:url var="copyUrl" value="/trips/${trip.tripId}/copy">
+				<c:if test="${not empty token}"><c:param name="token" value="${token}"/></c:if>
+			</c:url>
+			<a class="btn btn-default btn-sm" href="<c:out value='${copyUrl}'/>">내 여행으로 복사</a>
+			<%-- UC-026 참여 요청 버튼 · "참여 요청 중" · 초대 안내 (양지호). 멤버에게는 아무것도 그리지 않는다 --%>
+			<c:catch var="joinError"><jsp:include page="_join.jsp"/></c:catch>
+		</div>
+	</div>
+</section>
 
 <div class="row">
 	<%-- 5. DAY 카드 (양지호 _days.jsp)와 그 안의 일정 (송유림 _schedules.jsp) --%>

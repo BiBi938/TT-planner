@@ -11,6 +11,8 @@
 <%@include file="../includes/header.jsp"%>
 
 <div class="tt-narrow">
+	<%-- 로고 (원톤 블루 테마) --%>
+	<div class="tt-auth-logo"><img src="/resources/img/tt-logo.svg" alt="TT플래너 로고" width="64" height="64"></div>
 	<h2 class="page-header">회원가입</h2>
 
 	<div class="panel panel-default">
