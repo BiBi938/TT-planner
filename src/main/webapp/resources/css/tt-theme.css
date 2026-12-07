@@ -471,6 +471,10 @@ input[type="checkbox"] { accent-color: var(--tt-primary); }
 #page-wrapper .tt-like-c .tt-ic { width: 14px; height: 14px; }
 /* 카드 키 맞추기: 제목이 한 줄이든 두 줄이든 아래 칸 높이를 제목 두 줄 기준으로 똑같이 (남는 칸은 카드 아래쪽) */
 #page-wrapper .tt-public-list .panel-body { min-height: 112px; }
+/* 커버와 아래 흰 칸 사이 파란 실선 없애기: 화면 배율이 125% · 150%처럼 소수점이면 커버 바닥 한 줄이 비쳐 보여서
+   흰 칸을 1px 위로 겹쳐 덮는다 (내 여행 카드 · 공개 여행 카드) */
+#page-wrapper .tt-card2 .tt-cover, #page-wrapper .tt-public-list .tt-cover { margin-bottom: -1px; }
+#page-wrapper .tt-card2 .tt-card-body, #page-wrapper .tt-public-list .panel-body { position: relative; background: #fff; }
 
 /* 빈 화면 그림 (public/list.jsp 검색 결과 없음) */
 #page-wrapper .tt-empty-art { padding: 40px 20px; text-align: center; border: 2px dashed var(--tt-tint-2); border-radius: 20px; background: #FAFCFF; }
