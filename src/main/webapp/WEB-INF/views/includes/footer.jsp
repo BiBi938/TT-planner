@@ -23,6 +23,13 @@
     <!-- Custom Theme JavaScript -->
     <script src="/resources/dist/js/sb-admin-2.js"></script>
 
+    <!-- 원톤 블루 테마 아이콘 (목업 D): Lucide 0.460.0 + Font Awesome → Lucide 바꾸기 (윤아연)
+         인터넷이 없어 Lucide를 못 불러오면 Font Awesome 아이콘이 그대로 보인다 -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="/resources/js/tt-icons.js"></script>
+    <!-- 여행 카드 커버 오른쪽 위 지역 지도 (윤아연) -->
+    <script src="/resources/js/tt-region-map.js"></script>
+
     <!-- Page-Level Demo Scripts - Tables - Use for reference -->
 <script>
   $(document).ready(function() {

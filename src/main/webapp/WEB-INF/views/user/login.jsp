@@ -9,6 +9,8 @@
 <%@include file="../includes/header.jsp"%>
 
 <div class="tt-narrow">
+	<%-- 로고 (원톤 블루 테마) --%>
+	<div class="tt-auth-logo"><img src="/resources/img/tt-logo.svg" alt="TT플래너 로고" width="64" height="64"></div>
 	<h2 class="page-header">로그인</h2>
 
 	<%-- 로그아웃 · 가입 완료 · 탈퇴 완료 안내 (로그인 필요 안내는 loginRequired.jsp의 브라우저 팝업) --%>

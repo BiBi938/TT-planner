@@ -35,6 +35,39 @@
 	<div class="alert alert-success"><c:out value="${tripMsg}"/></div>
 </c:if>
 
+<%-- 원톤 테마: 인사 배너. 다녀오지 않은 여행 중 가장 먼저 시작하는 여행을 "다음 여행"으로 보여 준다 --%>
+<c:set var="copying" value="${not empty sessionScope.copyDays}"/>
+<c:forEach items="${trips}" var="trip">
+	<c:if test="${not trip.ended and (empty nextTrip or trip.startDate.time lt nextTrip.startDate.time)}">
+		<c:set var="nextTrip" value="${trip}"/>
+	</c:if>
+</c:forEach>
+<c:if test="${not empty trips}">
+	<section class="tt-greet">
+		<div>
+			<p class="tt-greet-hi">안녕하세요, <c:out value="${sessionScope.loginUser.nickname}"/>님</p>
+			<c:choose>
+				<c:when test="${not empty nextTrip}">
+					<h2>다음 여행 '<c:out value="${nextTrip.title}"/>'<span class="tt-dday ${nextTrip.ddayClass}"><c:out value="${nextTrip.ddayText}"/></span></h2>
+					<p class="tt-greet-sub"><c:out value="${nextTrip.periodText}"/> · <c:out value="${nextTrip.regionNames}"/> · 멤버 <c:out value="${nextTrip.memberCount}"/>명</p>
+				</c:when>
+				<c:otherwise>
+					<h2>새 여행을 계획해 볼까요?</h2>
+					<p class="tt-greet-sub">여행을 만들고 친구를 초대해 보세요.</p>
+				</c:otherwise>
+			</c:choose>
+		</div>
+		<div>
+			<c:if test="${not empty nextTrip}">
+				<a href="/trips/<c:out value='${nextTrip.tripId}'/>" class="btn btn-white">일정 보러 가기</a>
+			</c:if>
+			<c:if test="${not copying}">
+				<button type="button" class="btn btn-ghost" data-toggle="modal" data-target="#newTripModal">+ 새 여행</button>
+			</c:if>
+		</div>
+	</section>
+</c:if>
+
 <%-- UC-025 받은 초대 · UC-027 받은 참여 요청 (양지호). 둘 다 없으면 아무것도 그리지 않는다 --%>
 <jsp:include page="_invites.jsp"/>
 
@@ -44,6 +77,17 @@
 	<c:catch var="copyBarError"><jsp:include page="_copyBar.jsp"/></c:catch>
 </c:if>
 
+<%-- 원톤 테마: 여행이 하나도 없고 복사 중이 아니면 그림 + [+ 새로운 여행] (2A) --%>
+<c:if test="${empty trips and not copying}">
+	<div class="tt-empty-art">
+		<svg viewBox="0 0 150 110" aria-hidden="true"><ellipse cx="75" cy="100" rx="50" ry="6" fill="#E8F0FE"/><path d="M58 30v-8a6 6 0 0 1 6-6h22a6 6 0 0 1 6 6v8" fill="none" stroke="#2A66DD" stroke-width="5" stroke-linecap="round"/><rect x="38" y="30" width="74" height="62" rx="14" fill="#fff" stroke="#2A66DD" stroke-width="5"/><path d="M62 30v62M88 30v62" stroke="#45CBF6" stroke-width="5"/><circle cx="118" cy="22" r="10" fill="#45CBF6"/><path d="M118 17v10M113 22h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+		<h3>아직 여행이 없어요</h3>
+		<p>첫 여행을 만들고 친구를 초대해 함께 일정을 짜 보세요.</p>
+		<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#newTripModal">+ 새로운 여행</button>
+	</div>
+</c:if>
+
+<c:if test="${not empty trips or copying}">
 <div class="row">
 	<%-- 2. 내가 만들었거나 멤버로 참여한 여행 카드 (2A. 여행이 없으면 [+ 새로운 여행] 카드만 보인다) --%>
 	<c:forEach items="${trips}" var="trip">
@@ -52,11 +96,24 @@
 			<c:if test="${copying}">
 				<c:set var="copyClass" value="${trip.myRole == 'OWNER' or trip.myRole == 'EDITOR' ? 'tt-copy-target' : 'tt-copy-dim'}"/>
 			</c:if>
-			<a class="tt-trip-card ${copyClass}" href="/trips/<c:out value='${trip.tripId}'/>">
-				<span class="tt-card-title"><c:out value="${trip.title}"/></span>
-				<span class="tt-card-line"><c:out value="${trip.periodText}"/></span>
-				<span class="tt-card-line"><c:out value="${trip.durationText}"/> · <c:out value="${trip.regionNames}"/></span>
-				<span class="tt-card-meta"><c:out value="${trip.myRole}"/> · <c:out value="${trip.scopeLabel}"/></span>
+			<%-- 원톤 테마 카드: 위 색 띠(지역 · D-day) + 제목 · 기간 + 권한 · 공개 범위 · 멤버 동그라미 --%>
+			<a class="tt-trip-card tt-card2 ${copyClass}" href="/trips/<c:out value='${trip.tripId}'/>">
+				<span class="tt-cover tt-cover-${trip.coverNo}">
+					<span class="tt-cover-region"><c:out value="${trip.regionLabel}"/></span>
+					<span class="tt-dday ${trip.ddayClass}"><c:out value="${trip.ddayText}"/></span>
+					<svg viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 C 60 4, 120 34, 180 18 S 270 6, 300 16 V34 H0Z" fill="#fff"/></svg>
+				</span>
+				<span class="tt-card-body">
+					<span class="tt-card-title"><c:out value="${trip.title}"/></span>
+					<span class="tt-card-line"><c:out value="${trip.periodText}"/> · <c:out value="${trip.durationText}"/></span>
+					<span class="tt-card-foot">
+						<span><span class="tt-role ${trip.myRole == 'OWNER' ? 'is-owner' : ''}"><c:out value="${trip.myRole}"/></span><span class="tt-scope"><c:out value="${trip.scopeLabel}"/></span></span>
+						<span class="tt-avatars" aria-label="멤버 <c:out value='${trip.memberCount}'/>명">
+							<c:forEach items="${trip.memberInitials}" var="initial"><span class="tt-av"><c:out value="${initial}"/></span></c:forEach>
+							<c:if test="${trip.memberCount > 3}"><span class="tt-av tt-av-more">+<c:out value="${trip.memberCount - 3}"/></span></c:if>
+						</span>
+					</span>
+				</span>
 			</a>
 		</div>
 	</c:forEach>
@@ -77,6 +134,7 @@
 		</c:choose>
 	</div>
 </div>
+</c:if>
 
 <%-- ===== S-04 새 여행 만들기 (UC-008) ===== --%>
 <div class="modal fade" id="newTripModal" tabindex="-1" role="dialog" aria-labelledby="newTripTitle">

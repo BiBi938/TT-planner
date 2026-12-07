@@ -34,21 +34,30 @@
 <%-- 요약 수치 3개 --%>
 <div class="row">
 	<div class="col-sm-4">
-		<div class="panel panel-default tt-stat-box">
-			<div class="tt-stat-num"><c:out value="${stats.tripCount}"/></div>
-			<div class="tt-stat-label">총 여행 수</div>
+		<div class="panel panel-default tt-stat-box tt-stat-ic-box">
+			<span class="tt-stat-ic"><i class="fa fa-suitcase"></i></span>
+			<div>
+				<div class="tt-stat-num"><c:out value="${stats.tripCount}"/></div>
+				<div class="tt-stat-label">총 여행 수</div>
+			</div>
 		</div>
 	</div>
 	<div class="col-sm-4">
-		<div class="panel panel-default tt-stat-box">
-			<div class="tt-stat-num"><c:out value="${stats.regionCount}"/></div>
-			<div class="tt-stat-label">방문 지역 수</div>
+		<div class="panel panel-default tt-stat-box tt-stat-ic-box">
+			<span class="tt-stat-ic"><i class="fa fa-map-marker"></i></span>
+			<div>
+				<div class="tt-stat-num"><c:out value="${stats.regionCount}"/></div>
+				<div class="tt-stat-label">방문 지역 수</div>
+			</div>
 		</div>
 	</div>
 	<div class="col-sm-4">
-		<div class="panel panel-default tt-stat-box">
-			<div class="tt-stat-num"><c:out value="${stats.likeCount}"/></div>
-			<div class="tt-stat-label">좋아요 받은 수</div>
+		<div class="panel panel-default tt-stat-box tt-stat-ic-box">
+			<span class="tt-stat-ic"><i class="fa fa-heart"></i></span>
+			<div>
+				<div class="tt-stat-num"><c:out value="${stats.likeCount}"/></div>
+				<div class="tt-stat-label">좋아요 받은 수</div>
+			</div>
 		</div>
 	</div>
 </div>
@@ -66,7 +75,11 @@
 			<c:otherwise>
 				<div class="row">
 					<div class="col-md-5">
-						<div id="ttPie" class="tt-pie" role="img" aria-label="지역별 여행 횟수 원그래프"></div>
+						<%-- 원톤 테마: 도넛(tt-theme.css) 가운데에 지역별 횟수 합계 (JS가 채움) --%>
+						<div class="tt-pie-wrap">
+							<div id="ttPie" class="tt-pie" role="img" aria-label="지역별 여행 횟수 원그래프"></div>
+							<div class="tt-pie-center"><b id="ttPieTotal"></b><span>번 여행</span></div>
+						</div>
 					</div>
 					<div class="col-md-7">
 						<table class="table table-condensed tt-rank-table" id="ttRankTable">
@@ -110,8 +123,8 @@
 	// 예) 제주 3, 전남 1 → 전체 4 → 제주 0~270도, 전남 270~360도
 	//     → background: conic-gradient(#337ab7 0deg 270deg, #5cb85c 270deg 360deg)
 	$(function () {
-		var colors = ['#337ab7', '#5cb85c', '#f0ad4e', '#d9534f', '#5bc0de', '#8e6bbf', '#e377c2', '#17becf',
-			'#bcbd22', '#7f7f7f', '#2c6e49', '#c0392b', '#1f4e79', '#b07d2b', '#6a8caf', '#a05195', '#3c8d93'];
+		// 원톤 블루 테마: 파랑 계열 7가지를 돌려 쓴다
+		var colors = ['#2A66DD', '#0B2F7A', '#45CBF6', '#5B5FD6', '#0A7DB0', '#9DBBF5', '#4C6A99'];
 		var rows = $('#ttRankTable .tt-rank-row');
 		if (rows.length === 0) {
 			return; // 끝난 여행이 없으면 그래프 없음
@@ -130,6 +143,7 @@
 			start = end;
 		});
 		$('#ttPie').css('background', 'conic-gradient(' + parts.join(', ') + ')');
+		$('#ttPieTotal').text(total);
 	});
 </script>
 

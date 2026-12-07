@@ -1,0 +1,613 @@
+/*
+ * TT플래너 원톤 블루 테마 (담당: 윤아연, includes/ 레이아웃) — 목업 D
+ * 불러오는 곳: includes/header.jsp — 공통 <style> 다음 줄
+ *   <link href="/resources/css/tt-theme.css" rel="stylesheet">
+ * 아이콘: includes/footer.jsp에서 Lucide + /resources/js/tt-icons.js가 Font Awesome 아이콘을 Lucide 그림(svg.tt-ic)으로 바꾼다
+ *
+ * 규칙
+ *  - 기존 JSP 마크업은 그대로 두고 CSS만으로 모양을 바꾼다.
+ *  - 각 화면 JSP 안의 <style>(팀원 파일)이 이 파일보다 뒤에 오므로,
+ *    화면별 클래스는 #page-wrapper를 앞에 붙여 우선순위를 높인다.
+ *  - 색은 아래 변수만 쓴다. 빨강(--tt-danger)은 삭제 · 탈퇴 · 오류에만 쓴다.
+ */
+:root {
+	--tt-primary: #2A66DD;      /* 메인: 버튼, 선택된 메뉴 (흰 글자 대비 5.2:1) */
+	--tt-primary-dark: #1D4FBF; /* 마우스 올림, 강조 글자 */
+	--tt-brand: #2F72EE;        /* 로고 파랑 */
+	--tt-sky: #45CBF6;          /* 로고 하늘색: 장식에만 (글자 X) */
+	--tt-tint: #E8F0FE;         /* 옅은 파랑: 배지, 보조 버튼 */
+	--tt-tint-2: #D3E2FD;
+	--tt-bg: #F3F7FE;           /* 본문 바탕 */
+	--tt-ink: #13234A;          /* 글자 */
+	--tt-ink-2: #3B4B6E;
+	--tt-muted: #5B6B8C;        /* 흐린 글자 (대비 5.3:1) */
+	--tt-line: #DCE5F5;         /* 테두리 */
+	--tt-line-2: #EDF2FB;
+	--tt-danger: #C0392B;
+	--tt-danger-tint: #FDF0EE;
+	--tt-ok: #1E8A5A;
+	--tt-radius: 12px;
+	--tt-radius-lg: 16px;
+	--tt-focus: 0 0 0 3px rgba(42, 102, 221, .18);
+	/* DAY 색 (지도 핀 · DAY 배지). tt-map.js의 DAY_COLORS와 같은 순서 */
+	--tt-day-0: #2A66DD;
+	--tt-day-1: #0B2F7A;
+	--tt-day-2: #0A7DB0;
+	--tt-day-3: #5B5FD6;
+	--tt-day-4: #4C6A99;
+}
+
+/* ---------------------------------------------------------------- 기본 */
+body {
+	background: var(--tt-bg);
+	color: var(--tt-ink);
+	font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+	font-size: 15px;
+	-webkit-font-smoothing: antialiased;
+}
+a { color: var(--tt-primary); }
+a:hover, a:focus { color: var(--tt-primary-dark); }
+h1, h2, h3, h4 { color: var(--tt-ink); font-weight: 700; letter-spacing: -.3px; }
+.text-muted, .help-block { color: var(--tt-muted); }
+hr { border-top-color: var(--tt-line); }
+:focus-visible { outline: 2px solid var(--tt-primary); outline-offset: 2px; }
+/* 링크를 마우스로 누르는 순간 생기는 검은 테두리(Bootstrap a:focus) 없애기.
+   키보드(Tab)로 이동할 때만 파란 테두리가 보인다 (:focus-visible) */
+a:focus:not(:focus-visible) { outline: 0; }
+a:focus-visible { outline: 2px solid var(--tt-primary); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- 아이콘 (Lucide, tt-icons.js가 만든 svg) */
+.tt-ic {
+	width: 16px; height: 16px;
+	vertical-align: -3px;
+	fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+	flex: none;
+}
+
+/* ---------------------------------------------------------------- 윗줄 (navbar) */
+#wrapper > .navbar-default {
+	background: #fff;
+	border: 0;
+	border-bottom: 1px solid var(--tt-line);
+	min-height: 64px;
+}
+#wrapper .navbar-brand.tt-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 64px;
+	padding: 0 24px;
+	color: var(--tt-ink) !important;
+	font-size: 20px;
+	font-weight: 800;
+}
+#wrapper .tt-brand img { display: block; width: 34px; height: 34px; }
+#wrapper .navbar-top-links { margin-top: 12px; }
+#wrapper .navbar-top-links li.tt-user {
+	padding: 6px 14px 6px 6px;
+	margin-right: 24px;
+	border-radius: 999px;
+	background: var(--tt-tint);
+	color: var(--tt-ink);
+	font-weight: 500;
+}
+#wrapper .navbar-top-links li.tt-user .tt-avatar {
+	display: inline-block;
+	width: 28px; height: 28px; line-height: 28px;
+	margin-right: 8px;
+	border-radius: 50%;
+	background: var(--tt-primary);
+	color: #fff;
+	font-size: 13px; font-weight: 700;
+	text-align: center;
+}
+#wrapper .navbar-top-links > li:not(.tt-user) > a { color: var(--tt-primary-dark); font-weight: 700; padding: 8px 16px; min-height: 0; border-radius: 999px; background: var(--tt-tint); margin-right: 24px; }
+
+/* ---------------------------------------------------------------- 왼쪽 메뉴 (sidebar) */
+@media (min-width: 768px) {
+	.sidebar { width: 240px; margin-top: 64px; }
+	#page-wrapper { margin-left: 240px; }
+	/* 메뉴 칸이 글자 길이와 관계없이 화면 아래까지 흰색으로 이어지도록 #wrapper 바탕에 칠한다 */
+	#wrapper { background: linear-gradient(90deg, #fff 0 240px, var(--tt-line) 240px 241px, var(--tt-bg) 241px); }
+	#wrapper .sidebar, #wrapper #page-wrapper { background: transparent; }
+}
+.sidebar { background: #fff; }
+.sidebar .sidebar-nav.navbar-collapse { padding: 16px 12px; }
+.sidebar ul li { border-bottom: 0; }
+#side-menu > li { margin-bottom: 4px; }
+#side-menu > li > a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 11px 14px;
+	border-radius: 10px;
+	color: var(--tt-ink-2);
+	font-weight: 500;
+}
+#side-menu li a:hover, #side-menu li a:focus { background: var(--tt-tint); color: var(--tt-primary-dark); }
+#side-menu > li > a.active, #side-menu > li > a.active:hover {
+	background: var(--tt-primary);
+	color: #fff;
+	font-weight: 700;
+}
+#side-menu > li > a .arrow { margin-left: auto; }
+/* 왼쪽 메뉴 아이콘은 옅은 파랑 둥근 네모(칩) 안에. 선택된 메뉴에서는 반투명 흰색 칩
+   (Lucide를 못 불러와 Font Awesome <i>가 남아 있어도 같은 칩 모양) */
+#side-menu > li > a > .tt-ic, #side-menu > li > a > .fa:not(.arrow) {
+	box-sizing: border-box;
+	width: 32px; height: 32px;
+	margin: -6px 0;
+	padding: 7px;
+	border-radius: 9px;
+	background: var(--tt-tint);
+	color: var(--tt-primary);
+}
+#side-menu > li > a > .fa:not(.arrow) { padding: 0; line-height: 32px; text-align: center; }
+#side-menu > li > a.active > .tt-ic, #side-menu > li > a.active > .fa:not(.arrow) { background: rgba(255, 255, 255, .2); color: #fff; }
+#page-wrapper .tt-map-day-btn .tt-ic, #page-wrapper .panel-heading .tt-ic { color: var(--tt-primary); }
+.sidebar .nav-second-level { padding: 2px 0 6px; }
+.sidebar .nav-second-level li a {
+	padding: 8px 12px 8px 42px;
+	border-radius: 8px;
+	color: var(--tt-muted);
+	font-size: 14px;
+}
+.sidebar .nav-second-level li a.active { color: var(--tt-primary); font-weight: 700; background: transparent; }
+#side-menu .tt-menu-line { height: 1px; margin: 10px 6px; background: var(--tt-line-2); }
+
+/* ---------------------------------------------------------------- 본문 틀 */
+#page-wrapper {
+	background: var(--tt-bg);
+	border-left: 0;
+	padding-bottom: 48px;
+	min-height: calc(100vh - 64px);
+}
+@media (min-width: 768px) { #page-wrapper { padding: 0 44px 48px; } }
+#page-wrapper .page-header {
+	margin: 32px 0 20px;
+	padding-bottom: 0;
+	border-bottom: 0;
+	font-size: 30px;
+	font-weight: 800;
+}
+
+/* ---------------------------------------------------------------- 버튼 */
+.btn {
+	border-radius: 10px;
+	padding: 8px 16px;
+	font-weight: 500;
+	transition: background-color .15s, border-color .15s, color .15s;
+}
+.btn-sm, .btn-group-sm > .btn { padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+.btn-xs, .btn-group-xs > .btn { padding: 4px 10px; border-radius: 8px; font-size: 12px; }
+.btn:focus, .btn:active:focus, .btn.active:focus { outline: 0; box-shadow: var(--tt-focus); }
+.btn-primary { background: var(--tt-primary); border-color: var(--tt-primary); font-weight: 700; }
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active, .btn-primary.active,
+.btn-primary:active:hover, .btn-primary.active:hover, .open > .dropdown-toggle.btn-primary {
+	background: var(--tt-primary-dark); border-color: var(--tt-primary-dark);
+}
+.btn-primary.disabled, .btn-primary[disabled], .btn-primary.disabled:hover, .btn-primary[disabled]:hover {
+	background: var(--tt-primary); border-color: var(--tt-primary); opacity: 1;
+}
+.btn-default { background: #fff; border-color: var(--tt-tint-2); color: var(--tt-ink); }
+.btn-default:hover, .btn-default:focus, .btn-default:active, .btn-default.active, .btn-default:active:hover {
+	background: var(--tt-tint); border-color: var(--tt-tint-2); color: var(--tt-primary-dark);
+}
+.btn-danger { background: var(--tt-danger); border-color: var(--tt-danger); }
+.btn-danger:hover, .btn-danger:focus, .btn-danger:active { background: #A93226; border-color: #A93226; }
+/* 초록 · 하늘 · 주황 버튼(DAY 넣기, 비밀번호 변경 등)은 원톤에 맞춰 옅은 파랑 보조 버튼으로 */
+.btn-success, .btn-info, .btn-warning { background: var(--tt-tint); border-color: var(--tt-tint); color: var(--tt-primary-dark); font-weight: 700; }
+.btn-success:hover, .btn-success:focus, .btn-info:hover, .btn-info:focus, .btn-warning:hover, .btn-warning:focus, .btn-warning:active { background: var(--tt-tint-2); border-color: var(--tt-tint-2); color: var(--tt-primary-dark); }
+.btn-link { color: var(--tt-primary); font-weight: 500; }
+.btn-link:hover, .btn-link:focus { color: var(--tt-primary-dark); text-decoration: none; }
+/* 비공개 | 전체 공개 같은 버튼 묶음: 알약 모양 스위치 */
+.btn-group[role="group"] { padding: 3px; border-radius: 10px; background: #EEF3FC; }
+.btn-group[role="group"] > .btn { border: 0; border-radius: 8px !important; background: transparent; color: var(--tt-muted); }
+.btn-group[role="group"] > .btn.active, .btn-group[role="group"] > .btn-primary { background: var(--tt-primary); color: #fff; box-shadow: none; }
+
+/* ---------------------------------------------------------------- 입력칸 */
+.form-control {
+	height: 42px;
+	border: 1px solid var(--tt-line);
+	border-radius: 10px;
+	box-shadow: none;
+	color: var(--tt-ink);
+}
+.input-sm { height: 34px; border-radius: 8px; }
+textarea.form-control { height: auto; }
+.form-control:focus { border-color: var(--tt-primary); box-shadow: var(--tt-focus); }
+.form-control[readonly] { background: #F8FBFF; color: var(--tt-ink-2); }
+label { font-weight: 500; color: var(--tt-ink); }
+.has-error .form-control { border-color: var(--tt-danger); }
+.has-error .form-control:focus { box-shadow: 0 0 0 3px rgba(192, 57, 43, .15); }
+.has-error .control-label, .has-error .help-block { color: var(--tt-danger); }
+.tt-field-error, .tt-place-msg { color: var(--tt-danger) !important; }
+.tt-field-ok { color: var(--tt-ok) !important; }
+input[type="checkbox"] { accent-color: var(--tt-primary); }
+
+/* ---------------------------------------------------------------- 알림 줄 */
+.alert { border: 0; border-radius: var(--tt-radius); padding: 12px 16px; font-weight: 500; }
+.alert-success, .alert-info { background: var(--tt-tint); color: var(--tt-primary-dark); }
+.alert-danger, .alert-warning { background: var(--tt-danger-tint); color: #A93226; }
+
+/* ---------------------------------------------------------------- 패널 · 목록 · 창 */
+.panel { border: 1px solid var(--tt-line); border-radius: var(--tt-radius-lg); box-shadow: none; }
+.panel > .panel-heading {
+	background: #fff;
+	border-bottom: 1px solid var(--tt-line-2);
+	border-radius: var(--tt-radius-lg) var(--tt-radius-lg) 0 0;
+	padding: 14px 18px;
+	color: var(--tt-ink);
+	font-weight: 700;
+}
+.panel-info { border-color: var(--tt-tint-2); }
+.panel-info > .panel-heading { background: var(--tt-tint); color: var(--tt-primary-dark); border-color: var(--tt-tint-2); }
+.panel-danger { border-color: #F3C9C9; }
+.panel-danger > .panel-heading { background: var(--tt-danger-tint); color: #A93226; border-color: #F3C9C9; }
+.panel-body { padding: 18px; }
+.table > thead > tr > th { border-bottom: 1px solid var(--tt-line); color: var(--tt-muted); font-weight: 500; }
+.table > tbody > tr > td { border-top-color: var(--tt-line-2); }
+.list-group-item { border-color: var(--tt-line-2); }
+.panel > .list-group:last-child .list-group-item:last-child { border-radius: 0 0 var(--tt-radius-lg) var(--tt-radius-lg); }
+.well { background: var(--tt-bg); border: 1px solid var(--tt-tint-2); border-radius: var(--tt-radius); box-shadow: none; }
+.modal-content { border: 0; border-radius: 18px; box-shadow: 0 20px 50px rgba(19, 35, 74, .18); }
+.modal-header { border-bottom: 1px solid var(--tt-line-2); padding: 18px 22px; }
+.modal-title { font-weight: 700; }
+.modal-body { padding: 20px 22px; }
+.modal-footer { border-top: 0; padding: 0 22px 20px; }
+.modal-backdrop.in { opacity: .35; background: var(--tt-ink); }
+.label { border-radius: 999px; padding: 3px 9px; font-weight: 700; }
+.label-default { background: var(--tt-tint); color: var(--tt-primary-dark); }
+.label-primary { background: var(--tt-primary); }
+.pagination > li > a, .pagination > li > span {
+	margin: 0 3px; border: 1px solid var(--tt-line); border-radius: 10px !important;
+	color: var(--tt-ink-2); min-width: 40px; text-align: center;
+}
+.pagination > .active > a, .pagination > .active > a:hover, .pagination > .active > a:focus {
+	background: var(--tt-primary); border-color: var(--tt-primary);
+}
+.dropdown-menu { border: 1px solid var(--tt-line); border-radius: var(--tt-radius); box-shadow: 0 10px 30px rgba(19, 35, 74, .12); }
+
+/* ================================================================= 화면별 (S-xx) */
+
+/* S-01 로그인 · S-02 회원가입 · S-11 마이페이지 (user/*.jsp, settings/*.jsp) */
+#page-wrapper .tt-narrow { max-width: 440px; }
+#page-wrapper .tt-narrow .page-header { text-align: center; }
+#page-wrapper .tt-narrow > .panel { border-radius: 20px; box-shadow: 0 12px 32px rgba(19, 35, 74, .06); }
+#page-wrapper .tt-narrow > .panel > .panel-body { padding: 28px; }
+
+/* S-03 내 여행 카드 (trip/list.jsp) */
+#page-wrapper .tt-trip-card {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-height: 170px;
+	padding: 22px;
+	border: 1px solid var(--tt-line);
+	border-radius: var(--tt-radius-lg);
+	background: #fff;
+	color: var(--tt-ink);
+	transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+#page-wrapper a.tt-trip-card:hover, #page-wrapper a.tt-trip-card:focus {
+	border-color: var(--tt-primary);
+	box-shadow: 0 8px 24px rgba(42, 102, 221, .14);
+	transform: translateY(-2px);
+}
+#page-wrapper .tt-trip-card .tt-card-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+#page-wrapper .tt-trip-card .tt-card-line { color: var(--tt-muted); font-size: 14px; }
+#page-wrapper .tt-trip-card .tt-card-meta { margin-top: auto; padding-top: 12px; color: var(--tt-primary-dark); font-size: 13px; font-weight: 700; }
+#page-wrapper .tt-new-card {
+	align-items: center;
+	justify-content: center;
+	border: 2px dashed var(--tt-tint-2);
+	background: #F8FBFF;
+	color: var(--tt-primary);
+	font-size: 16px;
+	font-weight: 700;
+	padding-top: 22px;
+}
+#page-wrapper .tt-new-card:hover { border-color: var(--tt-primary); background: var(--tt-tint); }
+#page-wrapper .tt-copy-target { border: 2px solid var(--tt-primary); }
+#page-wrapper .tt-invites .tt-invite-title { color: var(--tt-ink); }
+
+/* S-05 여행 상세 (trip/detail.jsp) */
+#page-wrapper .tt-created {
+	margin: 28px 0 4px;
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: var(--tt-tint);
+	color: var(--tt-primary-dark);
+	font-size: 13px;
+	font-weight: 500;
+}
+#page-wrapper .tt-trip-info {
+	margin: 16px 0 0;
+	padding: 20px 24px 8px;
+	border: 1px solid var(--tt-line);
+	border-radius: var(--tt-radius-lg);
+	background: #fff;
+}
+#page-wrapper .tt-trip-info dt { color: var(--tt-muted); font-weight: 500; padding-top: 6px; }
+#page-wrapper .tt-trip-info dd { margin-bottom: 14px; padding-top: 4px; }
+#page-wrapper .tt-member-summary { color: var(--tt-primary); font-weight: 700; border-bottom-color: var(--tt-tint-2); }
+#page-wrapper .tt-manage { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 8px; }
+#page-wrapper .tt-manage .btn-danger { background: #fff; border-color: #F3C9C9; color: var(--tt-danger); }
+#page-wrapper .tt-manage .btn-danger:hover { background: var(--tt-danger-tint); }
+#page-wrapper #likeArea .btn-danger { background: var(--tt-primary); border-color: var(--tt-primary); color: #fff; }
+#page-wrapper #likeArea .btn { border-radius: 999px; font-weight: 700; }
+
+/* DAY 카드 (trip/_days.jsp): 왼쪽 색 줄 대신 DAY 번호를 색 배지로 */
+#page-wrapper .day-card { border: 1px solid var(--tt-line); border-left-width: 1px; margin-bottom: 14px; }
+#page-wrapper .day-card .day-title {
+	display: inline-block;
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: var(--tt-day-0);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 800;
+}
+#page-wrapper .day-color-1 .day-title { background: var(--tt-day-1); }
+#page-wrapper .day-color-2 .day-title { background: var(--tt-day-2); }
+#page-wrapper .day-color-3 .day-title { background: var(--tt-day-3); }
+#page-wrapper .day-color-4 .day-title { background: var(--tt-day-4); }
+
+/* 일정 (trip/_schedules.jsp) */
+#page-wrapper .tt-sch-list .tt-sch-item {
+	margin-bottom: 8px;
+	padding: 11px 14px;
+	border: 1px solid var(--tt-line-2);
+	border-radius: var(--tt-radius) !important;
+	background: #F8FBFF;
+}
+#page-wrapper .tt-sch-item:focus { outline: 2px solid var(--tt-primary); }
+#page-wrapper .tt-sch-time { color: var(--tt-primary); }
+#page-wrapper .tt-sch-handle { color: #9AA8C4; }
+#page-wrapper .tt-sch-place { font-weight: 500; }
+#page-wrapper .tt-sch-place .text-success, #page-wrapper .tt-place-status.text-success { color: var(--tt-primary); } /* 지도에 표시되는 장소 표시 */
+#page-wrapper .tt-sch-add-btn { border-style: dashed; color: var(--tt-primary); }
+#page-wrapper .tt-place-results .list-group-item:hover { background: var(--tt-tint); }
+
+/* 지도 (trip/_map.jsp, tt-map.js) */
+#page-wrapper .tt-map .tt-map-tab { border-radius: 999px; }
+#page-wrapper .tt-map-canvas { border-radius: var(--tt-radius); overflow: hidden; }
+#page-wrapper .tt-map-msg { border-radius: var(--tt-radius); background: var(--tt-bg); }
+.tt-map-info { border-color: var(--tt-line); border-radius: 10px; }
+
+/* 멤버 창 (trip/_members.jsp) */
+#page-wrapper .tt-member-owner, .modal .tt-member-owner { border-bottom-color: var(--tt-line-2); }
+.modal .tt-member-col-viewer { border-left-color: var(--tt-line-2); }
+.modal .tt-member-list li { padding: 6px 0; }
+.modal .tt-member-confirm { border-color: #F3C9C9; background: var(--tt-danger-tint); border-radius: 10px; }
+
+/* S-07 공개 여행 (public/list.jsp): 카드 안에 .panel이 있으므로 바깥 a는 틀만 없앤다.
+   public/list.jsp의 카드 줄에 tt-public-list 클래스를 붙인다 (윤아연 파일) */
+#page-wrapper .tt-public-list a.tt-trip-card, #page-wrapper .tt-public-list a.tt-trip-card:hover, #page-wrapper .tt-public-list a.tt-trip-card:focus { display: block; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; transform: none; }
+#page-wrapper .tt-public-list .tt-trip-card .panel { min-height: 132px; margin-bottom: 18px; transition: border-color .15s, box-shadow .15s; }
+#page-wrapper .tt-public-list .tt-trip-card:hover .panel { border-color: var(--tt-primary); box-shadow: 0 8px 24px rgba(42, 102, 221, .14); }
+#page-wrapper .tt-trip-title { font-size: 17px; font-weight: 700; color: var(--tt-ink); }
+#page-wrapper .tt-like { color: var(--tt-primary); font-weight: 700; margin-top: 10px; }
+
+/* S-10 통계 (settings/stats.jsp) */
+#page-wrapper .tt-stat-box .tt-stat-num { color: var(--tt-primary); }
+#page-wrapper .tt-stat-box .tt-stat-label { color: var(--tt-muted); }
+
+/* ================================================================= 개선안 (아이디어 목업에서 고른 것) */
+
+/* 로그인 · 회원가입 위쪽 로고 (user/login.jsp, join.jsp) */
+#page-wrapper .tt-auth-logo { margin: 8px 0 -12px; text-align: center; }
+#page-wrapper .tt-auth-logo img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 10px 24px rgba(42, 102, 221, .25); }
+
+/* 위쪽 이름 메뉴: 이름을 누르면 마이페이지 · 통계 · 로그아웃 (header.jsp) */
+#wrapper .navbar-top-links li.tt-user.dropdown { padding: 0; margin-right: 24px; background: transparent; }
+#wrapper .navbar-top-links li.tt-user.dropdown > a {
+	display: inline-flex; align-items: center; min-height: 0; margin: 0;
+	padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--tt-tint); color: var(--tt-ink); font-weight: 500;
+}
+#wrapper .navbar-top-links li.tt-user.dropdown > a .caret { margin-left: 8px; color: var(--tt-primary); }
+#wrapper .navbar-top-links li.tt-user .dropdown-menu { min-width: 180px; padding: 6px; margin-top: 8px; right: 0; left: auto; }
+#wrapper .navbar-top-links li.tt-user .dropdown-menu > li > a { min-height: 0; padding: 9px 12px; border-radius: 8px; color: var(--tt-ink); }
+#wrapper .navbar-top-links li.tt-user .dropdown-menu > li > a:hover,
+#wrapper .navbar-top-links li.tt-user .dropdown-menu > li > a:focus { background: var(--tt-tint); color: var(--tt-primary-dark); }
+#wrapper .navbar-top-links li.tt-user .dropdown-header { padding: 8px 12px 6px; color: var(--tt-muted); font-size: 12px; }
+
+/* 일정 타임라인: 일정 왼쪽에 세로선 + DAY 색 점 (trip/_schedules.jsp 마크업 그대로, CSS만) */
+#page-wrapper .tt-sch-list { position: relative; padding-left: 26px; }
+#page-wrapper .tt-sch-list::before { content: ""; position: absolute; left: 9px; top: 18px; bottom: 18px; width: 2px; border-radius: 2px; background: var(--tt-line); }
+#page-wrapper .tt-sch-list .tt-sch-item { position: relative; }
+#page-wrapper .tt-sch-list .tt-sch-item::before {
+	content: ""; position: absolute; left: -23px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+	border-radius: 50%; background: #fff; border: 3px solid var(--tt-day-0); box-sizing: border-box;
+}
+#page-wrapper .day-color-1 .tt-sch-item::before { border-color: var(--tt-day-1); }
+#page-wrapper .day-color-2 .tt-sch-item::before { border-color: var(--tt-day-2); }
+#page-wrapper .day-color-3 .tt-sch-item::before { border-color: var(--tt-day-3); }
+#page-wrapper .day-color-4 .tt-sch-item::before { border-color: var(--tt-day-4); }
+
+/* 물방울 지도 핀 (tt-map.js가 .tt-map-pin-wrap > .tt-map-pin > span 으로 만든다) */
+.tt-map-pin-wrap { position: relative; width: 30px; height: 37px; }
+.tt-map .tt-map-pin {
+	position: absolute; left: 0; top: 0;
+	width: 30px; min-width: 30px; height: 30px; padding: 0;
+	border-radius: 50% 50% 50% 0; line-height: 26px;
+	transform: rotate(-45deg);
+	box-shadow: 0 4px 10px rgba(11, 47, 122, .35);
+}
+.tt-map .tt-map-pin > span { display: inline-block; transform: rotate(45deg); font-size: 11px; letter-spacing: -.3px; }
+.tt-map .tt-map-pin.is-long > span { font-size: 9px; }
+
+/* 통계 원그래프를 도넛으로 (settings/stats.jsp 마크업 그대로, CSS만) */
+#page-wrapper .tt-pie {
+	-webkit-mask: radial-gradient(circle, transparent 57%, #000 58%);
+	mask: radial-gradient(circle, transparent 57%, #000 58%);
+}
+
+/* 공개 여행 카드 커버: 색 띠 + 지역 이름 + 오른쪽 위 지역 지도 (public/list.jsp)
+   색은 같은 파랑 계열 안에서 밝기만 다른 5가지. 첫 지역으로 정한다 (PublicTripVO.getCoverNo → tt-cover-0~4) */
+#page-wrapper .tt-public-list .tt-trip-card .panel { overflow: hidden; }
+.tt-cover { position: relative; display: block; height: 116px; padding: 16px 18px; color: #fff; overflow: hidden;
+	background: linear-gradient(135deg, var(--tt-day-0), var(--tt-sky)); }
+.tt-cover-1 { background: linear-gradient(135deg, #1D4FBF, #2F72EE); }
+.tt-cover-2 { background: linear-gradient(135deg, #2F72EE, #7DB4FF); }
+.tt-cover-3 { background: linear-gradient(135deg, #0B2F7A, #2A66DD); }
+.tt-cover-4 { background: linear-gradient(135deg, #3C8DF0, #8FD8FA); }
+.tt-cover svg { position: absolute; left: -1px; bottom: -1px; width: calc(100% + 2px); height: 34px; }
+.tt-cover .tt-cover-region { position: relative; font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
+
+/* 카드 커버 지역 지도 (tt-region-map.js가 넣음): 오른쪽 위에 전국 지도를 옅게, 여행의 첫 지역만 하얗게 칠한다
+   내 여행 카드 · 공개 여행 카드 공통. 아래 흰 물결에 제주가 가리지 않게 높이를 커버보다 38px 작게 */
+.tt-cover svg.tt-cover-map { left: auto; right: 14px; top: 6px; bottom: auto; width: 70px; height: calc(100% - 38px);
+	filter: drop-shadow(0 3px 6px rgba(11, 47, 122, .25)); transition: transform .25s ease; }
+.tt-cover .tt-cover-map-land { fill: rgba(255, 255, 255, .18); stroke: rgba(255, 255, 255, .45); stroke-width: .6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tt-cover .tt-cover-map-here { fill: #fff; stroke: #fff; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tt-trip-card:hover .tt-cover svg.tt-cover-map { transform: translateY(-3px); }
+/* 지역 이름은 지도와 겹치지 않게 한 줄로 (길면 …) */
+.tt-cover .tt-cover-region { display: block; margin-right: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 공개 여행 카드 제목 줄: 제목(두 줄까지) + 오른쪽 좋아요 수 칩 */
+#page-wrapper .tt-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+#page-wrapper .tt-title-row .tt-title-text { min-width: 0; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere;
+	display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#page-wrapper .tt-like-c { flex: none; display: inline-flex; align-items: center; gap: 4px; margin-top: 1px; padding: 3px 10px 3px 8px;
+	border: 1px solid var(--tt-line); border-radius: 999px; background: #fff; color: var(--tt-muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+#page-wrapper .tt-like-c .fa, #page-wrapper .tt-like-c .tt-ic { color: var(--tt-primary); }
+#page-wrapper .tt-like-c .tt-ic { width: 14px; height: 14px; }
+/* 카드 키 맞추기: 제목이 한 줄이든 두 줄이든 아래 칸 높이를 제목 두 줄 기준으로 똑같이 (남는 칸은 카드 아래쪽) */
+#page-wrapper .tt-public-list .panel-body { min-height: 112px; }
+/* 공개 여행 카드는 a가 아래 여백까지 감싸서, 키보드 테두리를 a 대신 카드(.panel)에 그린다 */
+#page-wrapper .tt-public-list a.tt-trip-card:focus-visible { outline: 0; }
+#page-wrapper .tt-public-list a.tt-trip-card:focus-visible .panel { border-color: var(--tt-primary); box-shadow: 0 0 0 3px rgba(42, 102, 221, .35); }
+/* 커버와 아래 흰 칸 사이 파란 실선 없애기: 화면 배율이 125% · 150%처럼 소수점이면 커버 바닥 한 줄이 비쳐 보여서
+   흰 칸을 1px 위로 겹쳐 덮는다 (내 여행 카드 · 공개 여행 카드) */
+#page-wrapper .tt-card2 .tt-cover, #page-wrapper .tt-public-list .tt-cover { margin-bottom: -1px; }
+#page-wrapper .tt-card2 .tt-card-body, #page-wrapper .tt-public-list .panel-body { position: relative; background: #fff; }
+
+/* 빈 화면 그림 (public/list.jsp 검색 결과 없음) */
+#page-wrapper .tt-empty-art { padding: 40px 20px; text-align: center; border: 2px dashed var(--tt-tint-2); border-radius: 20px; background: #FAFCFF; }
+#page-wrapper .tt-empty-art svg { width: 150px; height: 110px; }
+#page-wrapper .tt-empty-art h3 { margin: 10px 0 6px; font-size: 19px; }
+#page-wrapper .tt-empty-art p { margin: 0 0 16px; color: var(--tt-muted); }
+
+/* ----- 팀원 화면 개선안 (각 담당자 허락 후 함께 올림) ----- */
+
+/* 공통: 멤버 동그라미 겹치기 · D-day 칩 · 정보 칩 */
+.tt-avatars { display: inline-flex; align-items: center; }
+.tt-avatars .tt-av {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 28px; height: 28px; margin-left: -8px; border-radius: 50%;
+	border: 2px solid #fff; color: #fff; font-size: 12px; font-weight: 700; background: var(--tt-day-0);
+}
+.tt-avatars .tt-av:first-child { margin-left: 0; }
+.tt-avatars .tt-av:nth-child(2) { background: var(--tt-day-1); }
+.tt-avatars .tt-av:nth-child(3) { background: var(--tt-day-2); }
+.tt-avatars .tt-av:nth-child(4) { background: var(--tt-day-3); }
+.tt-avatars .tt-av.tt-av-more { background: var(--tt-tint); color: var(--tt-primary-dark); }
+.tt-dday { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #fff; color: var(--tt-primary-dark); font-size: 12px; font-weight: 800; letter-spacing: .2px; }
+.tt-dday.is-now { background: var(--tt-primary); color: #fff; }
+.tt-dday.is-past { background: rgba(255, 255, 255, .75); color: var(--tt-muted); }
+.tt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--tt-tint); color: var(--tt-primary-dark); font-size: 13px; font-weight: 500; }
+
+/* S-03 내 여행 인사 배너 (trip/list.jsp) */
+#page-wrapper .tt-greet {
+	position: relative; overflow: hidden;
+	display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+	margin: 0 0 22px; padding: 24px 28px; border-radius: 20px; color: #fff;
+	background: linear-gradient(120deg, #2A66DD 0%, #3D8BEF 55%, #45CBF6 100%);
+	box-shadow: 0 14px 30px rgba(42, 102, 221, .22);
+}
+#page-wrapper .tt-greet::after { content: ""; position: absolute; right: -60px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255, 255, 255, .12); }
+#page-wrapper .tt-greet > * { position: relative; z-index: 1; }
+#page-wrapper .tt-greet .tt-greet-hi { margin: 0 0 4px; opacity: .9; font-size: 14px; }
+#page-wrapper .tt-greet h2 { margin: 0; color: #fff; font-size: 24px; font-weight: 800; line-height: 1.35; }
+#page-wrapper .tt-greet h2 .tt-dday { vertical-align: 3px; margin-left: 6px; font-size: 14px; }
+#page-wrapper .tt-greet .tt-greet-sub { margin: 6px 0 0; opacity: .92; font-size: 14px; }
+#page-wrapper .tt-greet .btn { border-radius: 12px; font-weight: 700; }
+#page-wrapper .tt-greet .btn-white { background: #fff; border: 0; color: var(--tt-primary-dark); }
+#page-wrapper .tt-greet .btn-ghost { background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .5); color: #fff; }
+#page-wrapper .tt-greet .btn-ghost:hover { background: rgba(255, 255, 255, .28); color: #fff; }
+
+/* S-03 내 여행 카드 커버 (trip/list.jsp): 위 색 띠 + 지역 + D-day, 아래 권한 · 멤버 동그라미 */
+#page-wrapper .tt-trip-card.tt-card2 { padding: 0; gap: 0; overflow: hidden; }
+#page-wrapper .tt-card2 .tt-cover { height: 124px; }
+#page-wrapper .tt-cover .tt-dday { position: relative; margin-top: 8px; }   /* 오른쪽 위는 지역 지도 자리라 D-day는 지역 이름 아래 */
+#page-wrapper .tt-card-body { display: flex; flex-direction: column; flex: 1 1 auto; gap: 4px; padding: 14px 20px 18px; }
+#page-wrapper .tt-card2 .tt-card-title { margin-bottom: 2px; }
+#page-wrapper .tt-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; }
+#page-wrapper .tt-role { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--tt-tint); color: var(--tt-primary-dark); }
+#page-wrapper .tt-role.is-owner { background: var(--tt-primary); color: #fff; }
+#page-wrapper .tt-scope { margin-left: 6px; font-size: 12px; color: var(--tt-muted); }
+
+/* S-05 여행 상세 머리 카드 (trip/detail.jsp) */
+#page-wrapper .tt-hero { margin: 26px 0 18px; border: 1px solid var(--tt-line); border-radius: 20px; background: #fff; overflow: hidden; }
+#page-wrapper .tt-hero-band { height: 10px; background: linear-gradient(90deg, #2A66DD, #45CBF6); }
+#page-wrapper .tt-hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; padding: 22px 26px 18px; }
+#page-wrapper .tt-hero-meta { display: flex; align-items: center; gap: 8px; color: var(--tt-muted); font-size: 13px; }
+#page-wrapper .tt-hero-meta .tt-dday { background: var(--tt-tint); }
+#page-wrapper .tt-hero h1 { margin: 8px 0 12px; font-size: 32px; font-weight: 800; letter-spacing: -.6px; }
+#page-wrapper .tt-hero .tt-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#page-wrapper .tt-hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+#page-wrapper .tt-hero-side .tt-member-btn { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 8px; border: 1px solid var(--tt-line); border-radius: 999px; background: #fff; color: var(--tt-ink); font-weight: 500; }
+#page-wrapper .tt-hero-side button.tt-member-btn:hover { border-color: var(--tt-primary); }
+#page-wrapper .tt-hero-bottom { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 28px; padding: 16px 26px 20px; border-top: 1px solid var(--tt-line-2); background: #FAFCFF; }
+#page-wrapper .tt-hero-bottom .tt-field { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+#page-wrapper .tt-hero-bottom .tt-field > label { margin: 0; font-size: 12px; color: var(--tt-muted); font-weight: 500; }
+#page-wrapper .tt-hero-bottom .tt-field > .btn-group { align-self: flex-start; }
+#page-wrapper .tt-hero-bottom .tt-share { flex: 1 1 340px; }
+#page-wrapper .tt-hero-bottom .tt-share .input-group { max-width: 520px; }
+#page-wrapper .tt-hero-bottom .help-block { margin: 0; max-width: 420px; }
+#page-wrapper .tt-hero-actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; align-self: flex-end; }
+#page-wrapper .tt-hero-actions .btn-danger { background: #fff; border-color: #F3C9C9; color: var(--tt-danger); }
+#page-wrapper .tt-hero-actions .btn-danger:hover { background: var(--tt-danger-tint); }
+
+/* S-10 통계 숫자 카드 아이콘 · 도넛 가운데 합계 (settings/stats.jsp) */
+#page-wrapper .tt-stat-box.tt-stat-ic-box { display: flex; align-items: center; gap: 16px; text-align: left; padding: 20px 22px; }
+#page-wrapper .tt-stat-ic { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--tt-tint); color: var(--tt-primary); font-size: 22px; }
+#page-wrapper .tt-stat-ic .tt-ic { width: 24px; height: 24px; }
+#page-wrapper .tt-stat-ic-box .tt-stat-num { font-size: 30px; line-height: 1.1; }
+#page-wrapper .tt-pie-wrap { position: relative; width: 220px; margin: 10px auto 20px; }
+#page-wrapper .tt-pie-wrap .tt-pie { margin: 0; }
+#page-wrapper .tt-pie-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#page-wrapper .tt-pie-center b { font-size: 30px; color: var(--tt-ink); line-height: 1.1; }
+#page-wrapper .tt-pie-center span { font-size: 13px; color: var(--tt-muted); }
+
+@media (max-width: 767px) {
+	#page-wrapper .tt-greet { padding: 20px; } #page-wrapper .tt-greet h2 { font-size: 20px; }
+	#page-wrapper .tt-hero h1 { font-size: 24px; } #page-wrapper .tt-hero-side { align-items: flex-start; }
+}
+
+/* 부드러운 등장: 카드가 살짝 올라오며 나타난다 (움직임 줄이기 설정이면 꺼짐, 맨 아래) */
+@keyframes ttUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+#page-wrapper .tt-trip-card, #page-wrapper .day-card, #page-wrapper .tt-stat-box, #page-wrapper .tt-greet, #page-wrapper .tt-hero { animation: ttUp .4s ease backwards; } /* backwards: 끝난 뒤에는 마우스 올림 효과가 그대로 동작 */
+#page-wrapper .col-md-4:nth-child(2) .tt-trip-card, #page-wrapper .day-card:nth-child(2) { animation-delay: .05s; }
+#page-wrapper .col-md-4:nth-child(3) .tt-trip-card, #page-wrapper .day-card:nth-child(3) { animation-delay: .1s; }
+#page-wrapper .col-md-4:nth-child(n+4) .tt-trip-card, #page-wrapper .day-card:nth-child(n+4) { animation-delay: .15s; }
+
+/* 카드 줄: 카드마다 키가 달라도(제목 · 기간이 두 줄이 되는 등) 중간에 빈 칸이 생기지 않게
+   Bootstrap float 대신 flex로 한 줄씩 맞추고, 같은 줄 카드는 키를 똑같이 맞춘다.
+   대상: 내 여행 카드 줄(trip/list.jsp), 공개 여행 카드 줄(public/list.jsp) */
+#page-wrapper .row.tt-public-list,
+#page-wrapper .row:has(> [class*="col-"] > .tt-trip-card) { display: flex; flex-wrap: wrap; }
+#page-wrapper .row.tt-public-list::before, #page-wrapper .row.tt-public-list::after,
+#page-wrapper .row:has(> [class*="col-"] > .tt-trip-card)::before,
+#page-wrapper .row:has(> [class*="col-"] > .tt-trip-card)::after { display: none; }
+#page-wrapper .row.tt-public-list > [class*="col-"],
+#page-wrapper .row:has(> [class*="col-"] > .tt-trip-card) > [class*="col-"] { display: flex; flex-direction: column; }
+#page-wrapper .row:has(> [class*="col-"] > .tt-trip-card) > [class*="col-"] > .tt-trip-card { flex: 1 1 auto; width: 100%; }
+#page-wrapper .tt-public-list > [class*="col-"] > a.tt-trip-card { display: flex; flex-direction: column; }
+#page-wrapper .tt-public-list > [class*="col-"] > a.tt-trip-card > .panel { flex: 1 1 auto; }
+@media (max-width: 767px) { /* 좁은 화면: 카드 한 줄에 하나 (flex에서는 칸 너비를 직접 정해야 함) */
+	#page-wrapper .row.tt-public-list > [class*="col-"],
+	#page-wrapper .row:has(> [class*="col-"] > .tt-trip-card) > [class*="col-"] { width: 100%; }
+}
+
+/* ---------------------------------------------------------------- 좁은 화면 */
+@media (max-width: 767px) {
+	#wrapper .navbar-brand.tt-brand { height: 56px; padding: 0 16px; }
+	#wrapper > .navbar-default { min-height: 56px; }
+	#page-wrapper .page-header { font-size: 24px; margin-top: 20px; }
+	#page-wrapper .tt-trip-info { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	* { transition: none !important; animation: none !important; }
+}

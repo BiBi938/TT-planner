@@ -22,8 +22,8 @@ window.ttMap = window.ttMap || (function ($) {
 	var MSG_UNAVAILABLE = '지도를 표시할 수 없습니다.';
 	var MSG_NO_PLACE = '장소가 있는 일정이 없습니다.';
 
-	/** DAY 카드(_days.jsp)의 왼쪽 색과 같은 순서: 빨강, 파랑, 초록, 주황, 보라 → (DAY 번호 - 1) % 5 */
-	var DAY_COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6'];
+	/** 원톤 블루 테마의 DAY 색 (DAY 카드 배지와 같은 순서, tt-theme.css의 --tt-day-0 ~ 4) → (DAY 번호 - 1) % 5 */
+	var DAY_COLORS = ['#2A66DD', '#0B2F7A', '#0A7DB0', '#5B5FD6', '#4C6A99'];
 
 	var $root, $canvas, $msg;
 	var map = null;
@@ -93,15 +93,18 @@ window.ttMap = window.ttMap || (function ($) {
 	}
 
 	function addPin(p, label) {
+		// 물방울 핀: 바깥 상자(.tt-map-pin-wrap)의 아래 끝 = 핀 끝 = 장소 위치 (yAnchor: 1)
 		var $pin = $('<div class="tt-map-pin"></div>')
-			.text(label)
+			.toggleClass('is-long', String(label).length > 3)
 			.css('background', colorOf(p.day))
-			.attr('title', label + ' ' + p.name + (p.time ? ' (' + p.time + ')' : ''));
+			.attr('title', label + ' ' + p.name + (p.time ? ' (' + p.time + ')' : ''))
+			.append($('<span></span>').text(label));
 		$pin.on('click', function () { openInfo(p, label); });
+		var $wrap = $('<div class="tt-map-pin-wrap"></div>').append($pin);
 		var pin = new kakao.maps.CustomOverlay({
 			position: new kakao.maps.LatLng(p.lat, p.lng),
-			content: $pin[0],
-			yAnchor: 0.5,
+			content: $wrap[0],
+			yAnchor: 1,
 			clickable: true
 		});
 		pin.setMap(map);
