@@ -51,7 +51,7 @@
 						<ul>
 							<c:forEach items="${ownedTrips}" var="trip">
 								<c:if test="${trip.otherMemberCount > 0}">
-									<li><a href="/trips/${trip.tripId}"><c:out value="${trip.title}"/></a></li>
+									<li><a href="${ctx}/trips/${trip.tripId}"><c:out value="${trip.title}"/></a></li>
 								</c:if>
 							</c:forEach>
 						</ul>
@@ -63,14 +63,14 @@
 		<%-- 비밀번호 확인 (S-12 3번) --%>
 		<div class="panel panel-default">
 			<div class="panel-body">
-				<form method="post" action="/settings/withdraw/check" novalidate>
+				<form method="post" action="${ctx}/settings/withdraw/check" novalidate>
 					<div class="form-group">
 						<label for="password">비밀번호 확인</label>
 						<input type="password" class="form-control" id="password" name="password" autofocus>
 						<div class="tt-field-error"><c:out value="${error}"/></div>
 					</div>
 					<button type="submit" class="btn btn-danger">회원 탈퇴</button>
-					<a href="/settings/mypage" class="btn btn-default">취소</a>
+					<a href="${ctx}/settings/mypage" class="btn btn-default">취소</a>
 				</form>
 			</div>
 		</div>
@@ -89,7 +89,7 @@
 					정말 탈퇴할까요? 내가 OWNER인 여행 ${fn:length(ownedTrips)}개가 함께 삭제되고 되돌릴 수 없습니다.
 				</div>
 				<div class="modal-footer">
-					<form method="post" action="/settings/withdraw">
+					<form method="post" action="${ctx}/settings/withdraw">
 						<button type="button" class="btn btn-default" data-dismiss="modal">취소</button>
 						<button type="submit" class="btn btn-danger">탈퇴</button>
 					</form>

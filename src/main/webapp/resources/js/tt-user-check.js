@@ -47,7 +47,7 @@ var ttUserCheck = (function ($) {
 				var params = {};
 				params[field] = value;
 				$.ajax({
-					url: '/api/users/check',
+					url: TT_CTX + '/api/users/check',
 					type: 'GET',
 					data: params,
 					dataType: 'json'

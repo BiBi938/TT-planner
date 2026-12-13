@@ -59,7 +59,7 @@
 				</c:if>
 			</div>
 			<c:if test="${trip.owner}">
-				<form id="periodEdit" class="form-inline" method="post" action="/trips/<c:out value='${trip.tripId}'/>/period"
+				<form id="periodEdit" class="form-inline" method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/period"
 					<c:if test="${openDialog != 'period'}">style="display: none;"</c:if>>
 					<input type="date" class="form-control input-sm js-start-date" name="startDate" aria-label="시작일"
 						value="<c:out value='${periodForm.startDate}'/>">
@@ -97,7 +97,7 @@
 			<label>공개 범위</label>
 			<c:choose>
 				<c:when test="${trip.owner}">
-					<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/scope" class="btn-group btn-group-sm" role="group" aria-label="공개 범위">
+					<form method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/scope" class="btn-group btn-group-sm" role="group" aria-label="공개 범위">
 						<button type="submit" name="scope" value="PRIVATE"
 							class="btn ${trip.publicScope ? 'btn-default' : 'btn-primary active'}"
 							<c:if test="${not trip.publicScope}">disabled</c:if>>비공개</button>
@@ -168,7 +168,7 @@
 	<div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="infoModalTitle">
 		<div class="modal-dialog" role="document">
 			<div class="modal-content">
-				<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/info">
+				<form method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/info">
 					<div class="modal-header">
 						<button type="button" class="close" data-dismiss="modal" aria-label="닫기"><span aria-hidden="true">&times;</span></button>
 						<h4 class="modal-title" id="infoModalTitle">제목·지역 수정</h4>
@@ -211,7 +211,7 @@
 	<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalTitle">
 		<div class="modal-dialog modal-sm" role="document">
 			<div class="modal-content">
-				<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/delete">
+				<form method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/delete">
 					<div class="modal-header">
 						<h4 class="modal-title" id="deleteModalTitle">여행 삭제</h4>
 					</div>
@@ -232,7 +232,7 @@
 		<div class="modal fade" id="periodConfirmModal" tabindex="-1" role="dialog" aria-labelledby="periodConfirmTitle">
 			<div class="modal-dialog modal-sm" role="document">
 				<div class="modal-content">
-					<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/period">
+					<form method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/period">
 						<input type="hidden" name="startDate" value="<c:out value='${periodForm.startDate}'/>">
 						<input type="hidden" name="endDate" value="<c:out value='${periodForm.endDate}'/>">
 						<input type="hidden" name="confirmDelete" value="Y">
@@ -251,7 +251,7 @@
 	</c:if>
 </c:if>
 
-<script src="/resources/js/tt-trip.js"></script>
+<script src="${ctx}/resources/js/tt-trip.js"></script>
 <script>
 	// 입력 오류나 확인이 필요해서 돌아온 경우 해당 창을 다시 연다
 	$(function () {

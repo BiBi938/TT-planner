@@ -3,6 +3,7 @@ package com.ttplanner.controller;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 import org.springframework.http.HttpStatus;
@@ -41,14 +42,14 @@ public class LikeController {
     @PostMapping("/api/trips/{tripId}/like")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> toggle(
-            @PathVariable("tripId") Long tripId, HttpSession session) {
+            @PathVariable("tripId") Long tripId, HttpSession session, HttpServletRequest request) {
         log.info("toggle like: tripId=" + tripId);
 
         Long userId = loginUserId(session);
         if (userId == null) {
             Map<String, Object> body = new HashMap<String, Object>();
             body.put("message", "로그인이 필요합니다.");
-            body.put("loginUrl", "/user/login");
+            body.put("loginUrl", request.getContextPath() + "/user/login"); // 실행 경로(/tt-planner) 포함
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
         }
 

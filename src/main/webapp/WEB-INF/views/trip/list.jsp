@@ -59,7 +59,7 @@
 		</div>
 		<div>
 			<c:if test="${not empty nextTrip}">
-				<a href="/trips/<c:out value='${nextTrip.tripId}'/>" class="btn btn-white">일정 보러 가기</a>
+				<a href="${ctx}/trips/<c:out value='${nextTrip.tripId}'/>" class="btn btn-white">일정 보러 가기</a>
 			</c:if>
 			<c:if test="${not copying}">
 				<button type="button" class="btn btn-ghost" data-toggle="modal" data-target="#newTripModal">+ 새 여행</button>
@@ -97,7 +97,7 @@
 				<c:set var="copyClass" value="${trip.myRole == 'OWNER' or trip.myRole == 'EDITOR' ? 'tt-copy-target' : 'tt-copy-dim'}"/>
 			</c:if>
 			<%-- 원톤 테마 카드: 위 색 띠(지역 · D-day) + 제목 · 기간 + 권한 · 공개 범위 · 멤버 동그라미 --%>
-			<a class="tt-trip-card tt-card2 ${copyClass}" href="/trips/<c:out value='${trip.tripId}'/>">
+			<a class="tt-trip-card tt-card2 ${copyClass}" href="${ctx}/trips/<c:out value='${trip.tripId}'/>">
 				<span class="tt-cover tt-cover-${trip.coverNo}">
 					<span class="tt-cover-region"><c:out value="${trip.regionLabel}"/></span>
 					<span class="tt-dday ${trip.ddayClass}"><c:out value="${trip.ddayText}"/></span>
@@ -122,7 +122,7 @@
 		<c:choose>
 			<%-- 2B2. 복사 중이면 [+ 새로운 여행] 대신 [+ 복사한 DAY로 새 여행 만들기] (POST /trips/copy/new, 송유림) --%>
 			<c:when test="${copying}">
-				<form method="post" action="/trips/copy/new">
+				<form method="post" action="${ctx}/trips/copy/new">
 					<button type="submit" class="tt-trip-card tt-new-card">+ 복사한 DAY로 새 여행 만들기</button>
 				</form>
 			</c:when>
@@ -140,7 +140,7 @@
 <div class="modal fade" id="newTripModal" tabindex="-1" role="dialog" aria-labelledby="newTripTitle">
 	<div class="modal-dialog" role="document">
 		<div class="modal-content">
-			<form method="post" action="/trips">
+			<form method="post" action="${ctx}/trips">
 				<div class="modal-header">
 					<button type="button" class="close" data-dismiss="modal" aria-label="닫기"><span aria-hidden="true">&times;</span></button>
 					<h4 class="modal-title" id="newTripTitle">새로운 여행</h4>
@@ -201,7 +201,7 @@
 	</div>
 </div>
 
-<script src="/resources/js/tt-trip.js"></script>
+<script src="${ctx}/resources/js/tt-trip.js"></script>
 <script>
 	// 입력 오류로 돌아온 경우 새 여행 창을 다시 연다 (UC-008 5A~5E → 3단계)
 	$(function () {

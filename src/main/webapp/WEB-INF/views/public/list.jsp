@@ -27,7 +27,7 @@
 
 <%-- 검색어 · 필터 (S-07 1~2번). page는 보내지 않으므로 검색하면 1페이지부터 --%>
 <%-- 검색 줄 (원톤 블루 테마 · 목업 D): 제목 | 지역 | 일수 | [검색] 을 한 줄 칸으로 나눈다. 좁은 화면에서는 줄이 바뀐다 --%>
-<form id="searchForm" class="row" method="get" action="/public/trips" style="margin-bottom: 16px">
+<form id="searchForm" class="row" method="get" action="${ctx}/public/trips" style="margin-bottom: 16px">
 	<div class="col-sm-5" style="margin-bottom: 8px">
 		<label class="sr-only" for="keyword">여행 제목</label>
 		<input type="text" class="form-control" id="keyword" name="keyword" maxlength="50"
@@ -65,7 +65,7 @@
 			<svg viewBox="0 0 150 110" aria-hidden="true"><ellipse cx="75" cy="100" rx="50" ry="6" fill="#E8F0FE"/><path d="M30 40l28-10 34 10 28-10v56l-28 10-34-10-28 10z" fill="#fff" stroke="#2A66DD" stroke-width="5" stroke-linejoin="round"/><path d="M58 30v56M92 40v56" stroke="#45CBF6" stroke-width="4"/><circle cx="104" cy="58" r="16" fill="#fff" stroke="#0B2F7A" stroke-width="5"/><path d="M116 70l12 12" stroke="#0B2F7A" stroke-width="6" stroke-linecap="round"/></svg>
 			<h3>조건에 맞는 공개 여행이 없습니다</h3>
 			<p>검색어를 줄이거나 지역 · 일수를 '전체'로 바꿔 보세요.</p>
-			<a href="/public/trips" class="btn btn-default">조건 지우기</a>
+			<a href="${ctx}/public/trips" class="btn btn-default">조건 지우기</a>
 		</div>
 	</c:when>
 	<c:otherwise>
@@ -77,7 +77,7 @@
 		<div class="row tt-public-list">
 			<c:forEach items="${trips}" var="trip">
 				<div class="col-sm-6 col-md-4">
-					<a class="tt-trip-card" href="/trips/${trip.tripId}">
+					<a class="tt-trip-card" href="${ctx}/trips/${trip.tripId}">
 						<div class="panel panel-default">
 							<%-- 카드 커버: 색 띠 + 지역 이름 (+ 오른쪽 위 지역 지도는 tt-region-map.js가 그림). 색(파랑 계열 5가지)은 첫 지역으로 정한다 (PublicTripVO.getCoverNo) --%>
 							<span class="tt-cover tt-cover-${trip.coverNo}">
@@ -108,15 +108,15 @@
 			<nav class="text-center">
 				<ul class="pagination">
 					<c:if test="${startPage > 1}">
-						<li><a href="/public/trips?${cri.queryWithoutPage}&page=${startPage - 1}" aria-label="이전">&laquo;</a></li>
+						<li><a href="${ctx}/public/trips?${cri.queryWithoutPage}&page=${startPage - 1}" aria-label="이전">&laquo;</a></li>
 					</c:if>
 					<c:forEach begin="${startPage}" end="${endPage}" var="p">
 						<li class="${p == cri.page ? 'active' : ''}">
-							<a href="/public/trips?${cri.queryWithoutPage}&page=${p}">${p}</a>
+							<a href="${ctx}/public/trips?${cri.queryWithoutPage}&page=${p}">${p}</a>
 						</li>
 					</c:forEach>
 					<c:if test="${endPage < totalPages}">
-						<li><a href="/public/trips?${cri.queryWithoutPage}&page=${endPage + 1}" aria-label="다음">&raquo;</a></li>
+						<li><a href="${ctx}/public/trips?${cri.queryWithoutPage}&page=${endPage + 1}" aria-label="다음">&raquo;</a></li>
 					</c:if>
 				</ul>
 			</nav>

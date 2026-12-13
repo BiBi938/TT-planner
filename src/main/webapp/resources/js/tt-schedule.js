@@ -88,7 +88,7 @@
 
 			$.ajax({
 				type: 'POST',
-				url: '/api/days/' + encodeURIComponent(dayId) + '/order',
+				url: TT_CTX + '/api/days/' + encodeURIComponent(dayId) + '/order',
 				contentType: 'application/json; charset=UTF-8',
 				data: JSON.stringify(order),
 				dataType: 'json',
@@ -104,7 +104,7 @@
 					restore();
 					// 로그인이 풀렸으면 로그인 화면으로 (LoginInterceptor · Controller가 401을 돌려줌)
 					if (xhr.status === 401) {
-						window.location.href = '/user/login?back='
+						window.location.href = TT_CTX + '/user/login?back='
 							+ encodeURIComponent(location.pathname + location.search);
 						return;
 					}

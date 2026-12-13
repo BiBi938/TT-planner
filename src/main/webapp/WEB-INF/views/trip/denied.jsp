@@ -10,9 +10,9 @@
 <div class="row">
 	<div class="col-lg-8" style="padding-top: 40px;">
 		<div class="alert alert-warning"><c:out value="${message}"/></div>
-		<a class="btn btn-default" href="/public/trips">공개 여행 보기</a>
+		<a class="btn btn-default" href="${ctx}/public/trips">공개 여행 보기</a>
 		<c:if test="${not empty sessionScope.loginUser}">
-			<a class="btn btn-primary" href="/trips">내 여행으로</a>
+			<a class="btn btn-primary" href="${ctx}/trips">내 여행으로</a>
 		</c:if>
 	</div>
 </div>

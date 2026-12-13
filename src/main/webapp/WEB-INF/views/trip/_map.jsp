@@ -67,5 +67,5 @@
 		font-size: 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); white-space: nowrap; margin-bottom: 42px; }
 	.tt-map-info strong { display: block; font-size: 13px; }
 </style>
-<script src="/resources/js/tt-kakao.js"></script>
-<script src="/resources/js/tt-map.js"></script>
+<script src="${ctx}/resources/js/tt-kakao.js"></script>
+<script src="${ctx}/resources/js/tt-map.js"></script>

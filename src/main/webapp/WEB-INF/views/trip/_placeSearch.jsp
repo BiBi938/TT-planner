@@ -54,6 +54,6 @@
 		.tt-place-msg:empty, .tt-place-status:empty { display: none; }
 		.tt-place-status { margin-top: 4px; }
 	</style>
-	<script src="/resources/js/tt-kakao.js"></script>
-	<script src="/resources/js/tt-place-search.js"></script>
+	<script src="${ctx}/resources/js/tt-kakao.js"></script>
+	<script src="${ctx}/resources/js/tt-place-search.js"></script>
 </c:if>

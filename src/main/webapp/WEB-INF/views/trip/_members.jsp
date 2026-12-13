@@ -188,15 +188,15 @@
 								<c:if test="${m.status == 'REQUESTED'}">
 									<li>
 										<span class="tt-request-name"><c:out value="${m.nickname}" /></span>
-										<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/requests/<c:out value='${m.userId}'/>/accept">
+										<form method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/requests/<c:out value='${m.userId}'/>/accept">
 											<input type="hidden" name="role" value="EDITOR">
 											<button type="submit" class="btn btn-primary btn-xs">EDITOR로 수락</button>
 										</form>
-										<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/requests/<c:out value='${m.userId}'/>/accept">
+										<form method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/requests/<c:out value='${m.userId}'/>/accept">
 											<input type="hidden" name="role" value="VIEWER">
 											<button type="submit" class="btn btn-default btn-xs">VIEWER로 수락</button>
 										</form>
-										<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/requests/<c:out value='${m.userId}'/>/reject">
+										<form method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/requests/<c:out value='${m.userId}'/>/reject">
 											<button type="submit" class="btn btn-link btn-xs text-danger">거절</button>
 										</form>
 									</li>
@@ -214,7 +214,7 @@
 	<div class="modal fade" id="inviteModal" tabindex="-1" role="dialog" aria-labelledby="inviteModalTitle">
 		<div class="modal-dialog" role="document">
 			<div class="modal-content">
-				<form id="inviteForm" method="post" action="/trips/<c:out value='${trip.tripId}'/>/members">
+				<form id="inviteForm" method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/members">
 					<div class="modal-header">
 						<button type="button" class="close" data-dismiss="modal" aria-label="닫기"><span aria-hidden="true">&times;</span></button>
 						<h4 class="modal-title" id="inviteModalTitle">멤버 초대</h4>
@@ -252,7 +252,7 @@
 
 <%-- 드래그(3A)용 SortableJS: OWNER 화면에서만 필요. 파일은 송유림 님 UC-013이 넣어 둔 것 (_schedules.jsp도 같은 파일을 씀) --%>
 <c:if test="${trip.owner}">
-	<script src="/resources/vendor/sortablejs/Sortable.min.js"></script>
+	<script src="${ctx}/resources/vendor/sortablejs/Sortable.min.js"></script>
 </c:if>
 
 <script>
@@ -305,7 +305,7 @@
 
 			$.ajax({
 				type: 'GET',
-				url: '/api/trips/' + tripId + '/members/search',
+				url: TT_CTX + '/api/trips/' + tripId + '/members/search',
 				data: { nickname: keyword },
 				dataType: 'json',
 				success: function (data) {
@@ -325,7 +325,7 @@
 				error: function (xhr) {
 					// 로그인이 풀렸으면 로그인 화면으로 (돌아올 주소 포함)
 					if (xhr.status === 401) {
-						location.href = '/user/login?back=' + encodeURIComponent(location.pathname + location.search);
+						location.href = TT_CTX + '/user/login?back=' + encodeURIComponent(location.pathname + location.search);
 						return;
 					}
 					// 400: 권한 없음 · 빈 검색어 문구 / 그 밖의 오류
@@ -356,7 +356,7 @@
 
 		// ===================== UC-018 멤버 권한 관리 (OWNER 화면에만 메뉴 · 확인 상자가 있음) =====================
 
-		var memberUrl = '/trips/' + tripId + '/members/';
+		var memberUrl = TT_CTX + '/trips/' + tripId + '/members/';
 
 		// 메뉴 링크가 속한 멤버 줄 (<li data-user-id data-nickname data-role>)
 		function memberItem(link) {
@@ -388,7 +388,7 @@
 		function changeMemberRole($item, newRole, onFail, onDone) {
 			$.ajax({
 				type: 'POST',
-				url: '/api/trips/' + tripId + '/members/' + $item.attr('data-user-id') + '/role',
+				url: TT_CTX + '/api/trips/' + tripId + '/members/' + $item.attr('data-user-id') + '/role',
 				data: { role: newRole },
 				dataType: 'json',
 				complete: function () {
@@ -405,7 +405,7 @@
 						onFail();
 					}
 					if (xhr.status === 401) {
-						location.href = '/user/login?back=' + encodeURIComponent(location.pathname + location.search);
+						location.href = TT_CTX + '/user/login?back=' + encodeURIComponent(location.pathname + location.search);
 						return;
 					}
 					var msg = '권한을 바꾸지 못했습니다.';
