@@ -56,7 +56,7 @@
 				<span class="pull-right">
 					<button type="button" class="btn btn-default btn-xs tt-sch-edit-btn">수정</button>
 					<form class="tt-sch-inline" method="post"
-						action="/trips/<c:out value='${schTripId}'/>/schedules/<c:out value='${s.schId}'/>/delete"
+						action="${ctx}/trips/<c:out value='${schTripId}'/>/schedules/<c:out value='${s.schId}'/>/delete"
 						onsubmit="return confirm('이 일정을 삭제할까요?');">
 						<button type="submit" class="btn btn-default btn-xs">삭제</button>
 					</form>
@@ -67,7 +67,7 @@
 			<%-- [수정]을 누르면 보기 모양 대신 이 폼이 열린다 (값은 지금 값으로 채워 둠) --%>
 			<c:if test="${canEditSchedules}">
 			<form class="tt-sch-form" style="display: none;" method="post" data-require-place="${trip.publicScope}"
-				action="/trips/<c:out value='${schTripId}'/>/schedules/<c:out value='${s.schId}'/>/edit">
+				action="${ctx}/trips/<c:out value='${schTripId}'/>/schedules/<c:out value='${s.schId}'/>/edit">
 				<div class="form-group form-group-sm">
 					<label>시간</label>
 					<input type="time" name="time" class="form-control tt-sch-time-input"
@@ -105,7 +105,7 @@
 	<c:if test="${canEditSchedules}">
 	<button type="button" class="btn btn-default btn-sm tt-sch-add-btn">+ 일정 추가</button>
 	<form class="tt-sch-form tt-sch-add-form well well-sm" style="display: none;" method="post"
-		data-require-place="${trip.publicScope}" action="/trips/<c:out value='${schTripId}'/>/schedules">
+		data-require-place="${trip.publicScope}" action="${ctx}/trips/<c:out value='${schTripId}'/>/schedules">
 		<input type="hidden" name="dayId" value="<c:out value='${schDayId}'/>">
 		<div class="form-group form-group-sm">
 			<label>시간</label>
@@ -146,6 +146,6 @@
 		.tt-sch-form { margin-top: 6px; }
 		.tt-sch-ghost { opacity: .4; }
 	</style>
-	<script src="/resources/vendor/sortablejs/Sortable.min.js"></script>
-	<script src="/resources/js/tt-schedule.js"></script>
+	<script src="${ctx}/resources/vendor/sortablejs/Sortable.min.js"></script>
+	<script src="${ctx}/resources/js/tt-schedule.js"></script>
 </c:if>

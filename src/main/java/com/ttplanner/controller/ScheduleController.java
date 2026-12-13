@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -137,14 +138,14 @@ public class ScheduleController {
 	@PostMapping("/api/days/{dayId}/order")
 	@ResponseBody
 	public ResponseEntity<Map<String, Object>> reorder(@PathVariable("dayId") Long dayId,
-			@RequestBody List<Long> schIds, HttpSession session) {
+			@RequestBody List<Long> schIds, HttpSession session, HttpServletRequest request) {
 		log.info("reorder......DAY_ID " + dayId + " → " + schIds);
 
 		// LoginInterceptor가 먼저 401을 돌려주지만, 등록 여부와 관계없이 동작하도록 한 번 더 검사한다 (LikeController와 같음)
 		Long userId = loginUserId(session);
 		if (userId == null) {
 			Map<String, Object> body = message("로그인이 필요합니다.");
-			body.put("loginUrl", "/user/login");
+			body.put("loginUrl", request.getContextPath() + "/user/login"); // 실행 경로(/tt-planner) 포함
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
 		}
 

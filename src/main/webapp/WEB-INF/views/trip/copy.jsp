@@ -24,7 +24,7 @@
 	</div>
 </div>
 
-<form method="post" action="/trips/<c:out value='${trip.tripId}'/>/copy" id="copyForm">
+<form method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/copy" id="copyForm">
 	<c:if test="${not empty token}">
 		<input type="hidden" name="token" value="<c:out value='${token}'/>">
 	</c:if>
@@ -63,7 +63,7 @@
 	</p>
 
 	<div class="text-right">
-		<a class="btn btn-default" href="/trips/<c:out value='${trip.tripId}'/>">취소</a>
+		<a class="btn btn-default" href="${ctx}/trips/<c:out value='${trip.tripId}'/>">취소</a>
 		<button type="submit" class="btn btn-primary">복사</button>
 	</div>
 </form>

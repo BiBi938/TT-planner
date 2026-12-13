@@ -15,10 +15,10 @@
 		· 넣을 여행(진한 테두리)을 열고 [여기에 DAY 넣기]를 누르세요.
 
 		<div class="pull-right">
-			<form method="post" action="/trips/copy/new" style="display: inline;">
+			<form method="post" action="${ctx}/trips/copy/new" style="display: inline;">
 				<button type="submit" class="btn btn-primary btn-sm">+ 복사한 DAY로 새 여행 만들기</button>
 			</form>
-			<form method="post" action="/trips/copy/cancel" style="display: inline;">
+			<form method="post" action="${ctx}/trips/copy/cancel" style="display: inline;">
 				<button type="submit" class="btn btn-default btn-sm">복사 취소</button>
 			</form>
 		</div>

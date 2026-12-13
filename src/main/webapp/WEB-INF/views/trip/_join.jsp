@@ -27,7 +27,7 @@
 		<%-- 2D --%>
 		<c:when test="${myStatus == 'INVITED'}">
 			<span class="text-info tt-join-invited">
-				받은 초대가 있습니다. <a href="/trips">내 여행 화면</a>에서 수락하세요.
+				받은 초대가 있습니다. <a href="${ctx}/trips">내 여행 화면</a>에서 수락하세요.
 			</span>
 		</c:when>
 
@@ -37,7 +37,7 @@
 
 			<div id="joinConfirm" class="well well-sm" style="display: none; margin-top: 10px;">
 				<p style="margin-bottom: 8px;">이 여행의 OWNER에게 참여를 요청할까요?</p>
-				<form id="joinConfirmForm" method="post" action="/trips/<c:out value='${trip.tripId}'/>/members/request" class="text-right">
+				<form id="joinConfirmForm" method="post" action="${ctx}/trips/<c:out value='${trip.tripId}'/>/members/request" class="text-right">
 					<c:if test="${not empty token}">
 						<input type="hidden" name="token" value="<c:out value='${token}'/>">
 					</c:if>

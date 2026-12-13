@@ -46,7 +46,7 @@
 
                 $.ajax({
                     type    : 'POST',
-                    url     : '/api/trips/' + tripId + '/like',
+                    url     : TT_CTX + '/api/trips/' + tripId + '/like',
                     dataType: 'json',
                     complete: function () {
                         $btn.prop('disabled', false);
@@ -64,7 +64,7 @@
                     error: function (xhr) {
                         // 2B. 비로그인 → 로그인 화면으로 이동. 로그인 후 보던 여행으로 돌아온다
                         if (xhr.status === 401) {
-                            var loginUrl = '/user/login';
+                            var loginUrl = TT_CTX + '/user/login';
                             try {
                                 var d = JSON.parse(xhr.responseText);
                                 if (d.loginUrl) { loginUrl = d.loginUrl; }

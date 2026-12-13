@@ -48,7 +48,7 @@
 
 <%-- [여기에 DAY 넣기] 맨 앞 (position 0 → 복사한 DAY가 DAY 1부터 들어가고 기존 DAY는 뒤로 밀림) --%>
 <c:if test="${canInsertDays}">
-<form method="post" action="/trips/<c:out value='${tripId}'/>/copy/insert" class="tt-insert-day" style="margin-top: 0;">
+<form method="post" action="${ctx}/trips/<c:out value='${tripId}'/>/copy/insert" class="tt-insert-day" style="margin-top: 0;">
 	<input type="hidden" name="position" value="0">
 	<button type="submit" class="btn btn-success btn-xs">여기에 DAY 넣기 (맨 앞)</button>
 </form>
@@ -71,7 +71,7 @@
 			</span>
 			<c:if test="${trip.myRole == 'OWNER'}">
 			<form id="dateForm-<c:out value='${day.dayId}'/>" class="form-inline" style="display: none;" method="post"
-				action="/trips/<c:out value='${tripId}'/>/days/<c:out value='${day.dayId}'/>/date">
+				action="${ctx}/trips/<c:out value='${tripId}'/>/days/<c:out value='${day.dayId}'/>/date">
 				<input type="date" name="dayDate" class="form-control input-sm" required
 					value="<fmt:formatDate value='${day.dayDate}' pattern='yyyy-MM-dd' />">
 				<button type="submit" class="btn btn-primary btn-xs">변경</button>
@@ -89,7 +89,7 @@
 			     OWNER, EDITOR에게만 보인다 --%>
 			<c:if test="${canEditDays}">
 			<form class="pull-right" method="post"
-				action="/trips/<c:out value='${tripId}'/>/days/<c:out value='${day.dayId}'/>/delete"
+				action="${ctx}/trips/<c:out value='${tripId}'/>/days/<c:out value='${day.dayId}'/>/delete"
 				<c:if test="${day.scheduleCount > 0}">
 					onsubmit="return confirm('DAY <c:out value='${day.dayNo}'/>에 일정 <c:out value='${day.scheduleCount}'/>개가 있습니다. 함께 삭제할까요?');"
 				</c:if>>
@@ -107,7 +107,7 @@
 
 	<%-- [여기에 DAY 넣기] 이 DAY 뒤 (카드 사이, 마지막 DAY 뒤면 맨 끝) --%>
 	<c:if test="${canInsertDays}">
-	<form method="post" action="/trips/<c:out value='${tripId}'/>/copy/insert" class="tt-insert-day">
+	<form method="post" action="${ctx}/trips/<c:out value='${tripId}'/>/copy/insert" class="tt-insert-day">
 		<input type="hidden" name="position" value="<c:out value='${day.dayNo}'/>">
 		<button type="submit" class="btn btn-success btn-xs">여기에 DAY 넣기 (DAY <c:out value="${day.dayNo}"/> 뒤)</button>
 	</form>
@@ -116,7 +116,7 @@
 
 <%-- [+ DAY 추가]: 마지막 DAY 뒤에 빈 DAY 추가 (OWNER, EDITOR에게만 보인다) --%>
 <c:if test="${canEditDays}">
-<form method="post" action="/trips/<c:out value='${tripId}'/>/days" class="text-center">
+<form method="post" action="${ctx}/trips/<c:out value='${tripId}'/>/days" class="text-center">
 	<button type="submit" class="btn btn-primary">+ DAY 추가</button>
 </form>
 </c:if>

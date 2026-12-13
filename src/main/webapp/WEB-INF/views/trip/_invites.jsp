@@ -41,10 +41,10 @@
 						<span class="text-muted"> · 초대한 사람 <c:out value="${inv.ownerNickname}" /> · </span>
 						<span class="label label-default"><c:out value="${inv.role}" /></span>
 					</span>
-					<form method="post" action="/trips/<c:out value='${inv.tripId}'/>/members/accept">
+					<form method="post" action="${ctx}/trips/<c:out value='${inv.tripId}'/>/members/accept">
 						<button type="submit" class="btn btn-primary btn-sm">수락</button>
 					</form>
-					<form method="post" action="/trips/<c:out value='${inv.tripId}'/>/members/reject">
+					<form method="post" action="${ctx}/trips/<c:out value='${inv.tripId}'/>/members/reject">
 						<button type="submit" class="btn btn-default btn-sm">거절</button>
 					</form>
 				</li>
@@ -66,7 +66,7 @@
 						<span class="tt-invite-title"><c:out value="${req.title}" /></span>
 						<span class="text-muted"> · 요청한 회원 </span><c:out value="${req.nickname}" />
 					</span>
-					<a class="btn btn-default btn-sm" href="/trips/<c:out value='${req.tripId}'/>?openMembers">멤버 목록에서 처리</a>
+					<a class="btn btn-default btn-sm" href="${ctx}/trips/<c:out value='${req.tripId}'/>?openMembers">멤버 목록에서 처리</a>
 				</li>
 			</c:forEach>
 		</ul>

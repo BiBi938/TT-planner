@@ -10,7 +10,7 @@
 
 <div class="tt-narrow">
 	<%-- 로고 (원톤 블루 테마) --%>
-	<div class="tt-auth-logo"><img src="/resources/img/tt-logo.svg" alt="TT플래너 로고" width="64" height="64"></div>
+	<div class="tt-auth-logo"><img src="${ctx}/resources/img/tt-logo.svg" alt="TT플래너 로고" width="64" height="64"></div>
 	<h2 class="page-header">로그인</h2>
 
 	<%-- 로그아웃 · 가입 완료 · 탈퇴 완료 안내 (로그인 필요 안내는 loginRequired.jsp의 브라우저 팝업) --%>
@@ -23,7 +23,7 @@
 
 	<div class="panel panel-default">
 		<div class="panel-body">
-			<form method="post" action="/user/login">
+			<form method="post" action="${ctx}/user/login">
 				<div class="form-group">
 					<label for="email">이메일 주소</label>
 					<input type="email" class="form-control" id="email" name="email"
@@ -37,8 +37,8 @@
 			</form>
 
 			<hr>
-			<a href="/user/join" class="btn btn-default btn-block">회원가입</a>
-			<a href="/public/trips" class="btn btn-link btn-block">로그인 없이 공개 여행 보기</a>
+			<a href="${ctx}/user/join" class="btn btn-default btn-block">회원가입</a>
+			<a href="${ctx}/public/trips" class="btn btn-link btn-block">로그인 없이 공개 여행 보기</a>
 		</div>
 	</div>
 
@@ -69,7 +69,7 @@
 				$('#shareError').text('공유 링크 코드를 입력하세요.');
 				return;
 			}
-			location.href = '/s/' + encodeURIComponent(code);
+			location.href = TT_CTX + '/s/' + encodeURIComponent(code);
 		});
 	});
 </script>

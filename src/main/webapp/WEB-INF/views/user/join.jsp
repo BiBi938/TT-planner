@@ -12,12 +12,12 @@
 
 <div class="tt-narrow">
 	<%-- 로고 (원톤 블루 테마) --%>
-	<div class="tt-auth-logo"><img src="/resources/img/tt-logo.svg" alt="TT플래너 로고" width="64" height="64"></div>
+	<div class="tt-auth-logo"><img src="${ctx}/resources/img/tt-logo.svg" alt="TT플래너 로고" width="64" height="64"></div>
 	<h2 class="page-header">회원가입</h2>
 
 	<div class="panel panel-default">
 		<div class="panel-body">
-			<form id="joinForm" method="post" action="/user/join" novalidate>
+			<form id="joinForm" method="post" action="${ctx}/user/join" novalidate>
 				<div class="form-group">
 					<label for="nickname">닉네임</label>
 					<input type="text" class="form-control" id="nickname" name="nickname" maxlength="20"
@@ -44,12 +44,12 @@
 				<button type="submit" class="btn btn-primary btn-block">가입하기</button>
 			</form>
 			<hr>
-			<a href="/user/login" class="btn btn-link btn-block">이미 계정이 있으면 로그인</a>
+			<a href="${ctx}/user/login" class="btn btn-link btn-block">이미 계정이 있으면 로그인</a>
 		</div>
 	</div>
 </div>
 
-<script src="/resources/js/tt-user-check.js"></script>
+<script src="${ctx}/resources/js/tt-user-check.js"></script>
 <script>
 	$(function () {
 		// 닉네임 · 이메일 중복을 입력하는 동안 확인 (tt-user-check.js)

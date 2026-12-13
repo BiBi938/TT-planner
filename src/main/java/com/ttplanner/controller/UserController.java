@@ -60,10 +60,15 @@ public class UserController {
 	@GetMapping("/user/login")
 	public String loginForm(@RequestParam(value = "back", required = false) String back,
 			@RequestParam(value = "required", required = false) String required,
-			HttpSession session, Model model) {
+			HttpSession session, HttpServletRequest request, Model model) {
 
 		if (session.getAttribute(LoginInterceptor.LOGIN_USER) != null) {
 			return "redirect:" + MY_TRIPS_URL; // 이미 로그인한 상태
+		}
+		// JS가 보낸 back(location.pathname)에는 실행 경로(/tt-planner)가 들어 있다. redirect: 가 다시 붙이므로 여기서 뺀다
+		String contextPath = request.getContextPath();
+		if (back != null && !contextPath.isEmpty() && back.startsWith(contextPath + "/")) {
+			back = back.substring(contextPath.length());
 		}
 		// 좋아요 · 복사 버튼에서 온 경우: /user/login?back=/trips/12 → 로그인 후 그 여행으로 돌아간다 (확장 5A)
 		if (isSafeBackUrl(back)) {

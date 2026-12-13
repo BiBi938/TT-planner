@@ -24,7 +24,7 @@
 		<div class="panel panel-default">
 			<div class="panel-heading">회원 정보</div>
 			<div class="panel-body">
-				<form method="post" action="/settings/mypage" novalidate>
+				<form method="post" action="${ctx}/settings/mypage" novalidate>
 					<div class="form-group">
 						<label for="nickname">닉네임</label>
 						<input type="text" class="form-control" id="nickname" name="nickname" maxlength="20"
@@ -47,7 +47,7 @@
 		<div class="panel panel-default">
 			<div class="panel-heading">비밀번호 변경</div>
 			<div class="panel-body">
-				<form method="post" action="/settings/password" novalidate>
+				<form method="post" action="${ctx}/settings/password" novalidate>
 					<div class="form-group">
 						<label for="currentPassword">현재 비밀번호</label>
 						<input type="password" class="form-control" id="currentPassword" name="currentPassword">
@@ -75,7 +75,7 @@
 <input type="hidden" id="savedNickname" value="<c:out value='${sessionScope.loginUser.nickname}'/>">
 <input type="hidden" id="savedEmail" value="<c:out value='${sessionScope.loginUser.email}'/>">
 
-<script src="/resources/js/tt-user-check.js"></script>
+<script src="${ctx}/resources/js/tt-user-check.js"></script>
 <script>
 	$(function () {
 		ttUserCheck.watch('#nickname', 'nickname', '#nicknameMsg', $('#savedNickname').val());
